@@ -7,9 +7,9 @@ interface Props { kind: 'tour' | 'rental' | 'insurance'; id?: string; defaultLoc
 const { kind, id = `lead-${kind}`, defaultLocation = '' } = Astro.props;
 const turnstile = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
 const COPY = {
-  tour: { loc: 'Center', submit: 'Request my tour', note: 'We’ll call or text to confirm a time.', done: 'Tour requested', subject: 'Tour request', event: 'tour_submit' },
+  tour: { loc: 'Center', submit: 'Request my tour', note: 'We’ll call or text you about this request to confirm a time.', done: 'Tour requested', subject: 'Tour request', event: 'tour_submit' },
   rental: { loc: 'Space', submit: 'Send inquiry', note: 'Our rental coordinator will reply with availability and pricing.', done: 'Inquiry sent', subject: 'Rental inquiry', event: 'lead_submit' },
-  insurance: { loc: 'Center you’d use', submit: 'Check my coverage', note: 'We’ll call you to confirm what your plan covers at HYPE.', done: 'Request received', subject: 'Insurance membership question', event: 'insurance_submit' },
+  insurance: { loc: 'Center you’d use', submit: 'Ask about my plan', note: 'We’ll call you about this request and help you find out what your plan covers. Your health plan decides coverage.', done: 'Request received', subject: 'Insurance membership question', event: 'insurance_submit' },
 }[kind];
 const locOptions = kind === 'rental'
   ? [['dearborn-heights', 'Dearborn Heights · courts & gym'], ['wayne', 'Wayne · event hall & courts'], ['belle-isle', 'Belle Isle · fields & courts']]
