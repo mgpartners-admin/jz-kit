@@ -137,19 +137,11 @@ export const programs: Program[] = [
     url: `${W}/events/4747181-karate`,
     blurb: 'Step-by-step martial arts with rank advancement. New students get their first two weeks free.' },
 
-  // ---------------------------------------------------------------- Boxing & wrestling
+  // ---------------------------------------------------------------- Boxing
   { slug: 'youth-boxing', title: 'Youth Boxing', sport: 'boxing', location: 'dearborn-heights',
     ages: 'Ages 8–16', days: 'Mon, Wed & Fri', time: '6:00–7:30 PM', ongoing: true, fee: '$95', feeNote: '/month', frontDesk: true,
     url: `${DH}/events/4747111-boxing-fitness--training-ages-8-16-monday-wednesday--friday`,
     blurb: 'Dark Side Team Boxing with Coach Mohamed Hamood. Strength, confidence and grit in a high-energy, co-ed room.' },
-  { slug: 'elite-wrestling-institute', title: 'Elite Wrestling Institute', sport: 'wrestling', location: 'dearborn-heights',
-    days: 'Mon, Wed & Thu', time: '5:30–7:30 PM or 7:30–9:30 PM', ongoing: true, fee: '$135', feeNote: '/month',
-    url: `${DH}/events/4747153-elite-wrestling-institute-monday-wednesday--thursday`,
-    blurb: 'One-on-one coaching plus group training. Questions: (313) 782-3787.', todo: ['ages'] },
-  { slug: 'elite-wrestling-drop-in', title: 'Elite Wrestling · Drop-in', sport: 'wrestling', location: 'dearborn-heights',
-    days: 'Mon, Wed & Thu', time: '5:30–9:30 PM', ongoing: true, fee: '$20', feeNote: 'per visit',
-    url: `${DH}/events/4747164-elite-wrestling-institute-drop-ins`,
-    blurb: 'Try a session or train when your schedule allows.', todo: ['ages'] },
 
   // ---------------------------------------------------------------- Football & pickleball
   { slug: 'elite-football-training', title: 'HYPE Elite Football Training', sport: 'football', location: 'dearborn-heights',

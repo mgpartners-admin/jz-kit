@@ -101,7 +101,7 @@ export const locations: Record<LocationId, {
 // ---------------------------------------------------------------- Programs
 
 export type SportId =
-  | 'basketball' | 'soccer' | 'volleyball' | 'martial-arts' | 'boxing' | 'wrestling'
+  | 'basketball' | 'soccer' | 'volleyball' | 'martial-arts' | 'boxing'
   | 'football' | 'pickleball' | 'gymnastics' | 'adult-leagues' | 'speed-strength' | 'basketball-training';
 
 export { programs, currentPrograms, status, isCurrent, type Program } from './programs';
@@ -133,9 +133,6 @@ export const sports: Sport[] = [
   { id: 'boxing', name: 'Boxing', nav: 'Boxing', group: 'sports', photo: 'boxing',
     headline: 'Boxing fitness and training',
     intro: 'Young, old, in shape or out of shape, with no experience or as a competitive athlete: start whenever you are ready. Youth and adult classes run every week.' },
-  { id: 'wrestling', name: 'Wrestling', nav: 'Wrestling', group: 'sports', photo: 'wrestling',
-    headline: 'Elite Wrestling Institute at HYPE',
-    intro: 'One-on-one coaching and group training in a focused environment, with regular sessions three days a week and drop-ins.' },
   { id: 'football', name: 'Football', nav: 'Football', group: 'sports', photo: 'football',
     headline: 'Football fundamentals and leadership',
     intro: 'Athletes learn position-specific skills, game strategy and proper technique in a safe, structured and competitive environment.' },
@@ -369,7 +366,7 @@ export const spaces: Space[] = [
   { id: 'sauna', name: 'Steam rooms & saunas', location: 'dearborn-heights', icon: 'Flame',
     text: 'Separate men’s and women’s steam rooms and saunas for recovery.', access: ['Members'] },
   { id: 'studio', name: 'Martial arts studio', location: 'dearborn-heights', icon: 'Swords',
-    text: 'Home of Tae Kwon Do, boxing and wrestling. Open to non-members for classes.', access: ['Programs', 'Open to all'] },
+    text: 'Home of Tae Kwon Do and boxing. Open to non-members for classes.', access: ['Programs', 'Open to all'] },
   { id: 'kids', name: 'Child care & Homework Club', location: 'dearborn-heights', icon: 'Baby',
     text: 'Free child care while you work out, plus the after-school Homework Club with STEM, robotics and art.', access: ['Members'] },
   { id: 'cafe', name: 'HYPE Hoops Café', location: 'dearborn-heights', photo: 'meals', alt: 'Fresh prepared meals from the café', icon: 'Coffee',

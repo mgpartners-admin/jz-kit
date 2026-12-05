@@ -31,7 +31,6 @@ export const nav: NavItem[] = [
           { label: 'Volleyball', href: '/volleyball/' },
           { label: 'Martial Arts', href: '/martial-arts/' },
           { label: 'Boxing', href: '/boxing/' },
-          { label: 'Wrestling', href: '/wrestling/' },
           { label: 'Football', href: '/football/' },
           { label: 'Gymnastics', href: '/gymnastics/' },
           { label: 'Pickleball', href: '/pickleball/' },

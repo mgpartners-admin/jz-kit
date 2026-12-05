@@ -91,7 +91,7 @@ instead of being sent, so the flow can be tried without SMS/email accounts. Neve
 
 ## Needs confirming with staff (Ali)
 
-- **Program details still missing** (shown as "To be announced"): Elite Wrestling ages, Elite Football ages,
+- **Program details still missing** (shown as "To be announced"): Elite Football ages,
   HYPE Elite Basketball Camp ages and description, Drop-in Pickleball days/times/fee, Fearless walk-in fee
   and ages, Skillz session times and what the $360 package covers, varsity and spring league game times,
   current Sports Performance session dates
