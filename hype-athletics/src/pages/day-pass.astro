@@ -3,6 +3,9 @@ import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import Icon from '../components/Icon.astro';
 import DayPass from '../components/DayPass.astro';
+import { dayPassEnabled } from '../data/site';
+// Offer switched off: send anyone who lands here to the membership page.
+if (!dayPassEnabled) return Astro.redirect('/membership/');
 const faq = [
   ['Is it really free?', 'Yes. One free day pass per person. No credit card needed.'],
   ['Why verify my phone and email?', 'It keeps passes one per person and lets us send your pass to both.'],

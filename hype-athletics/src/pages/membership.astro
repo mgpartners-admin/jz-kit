@@ -5,7 +5,7 @@ import Icon from '../components/Icon.astro';
 import PlanPicker from '../components/PlanPicker.astro';
 import DayPass from '../components/DayPass.astro';
 import FacilityTour from '../components/FacilityTour.astro';
-import { membership, locations, hours } from '../data/site';
+import { membership, locations, hours, dayPassEnabled } from '../data/site';
 
 const from = Math.min(...membership.locations.map((l) => l.tiers.find((t) => t.name === 'Individual')!.eft));
 const perks = [
@@ -17,7 +17,7 @@ const perks = [
   { icon: 'Users', t: 'Women-only gym', d: 'A private gym and classes in Dearborn Heights.' },
 ];
 const faq = [
-  ['Can I try it before I join?', 'Yes. Claim a free day pass online: verify your phone and email, pick a day, and show the pass at the front desk. One per person.'],
+  ...(dayPassEnabled ? [['Can I try it before I join?', 'Yes. Claim a free day pass online: verify your phone and email, pick a day, and show the pass at the front desk. One per person.']] : [['Can I see it before I join?', 'Yes. Book a tour and we’ll show you around, or stop by the front desk at either center.']]),
   ['What’s the difference between the two centers?', 'A Dearborn Heights membership includes both HYPE facilities. A Wayne membership covers the Wayne center at a lower price.'],
   ['Why is bank draft cheaper?', 'Paying by monthly bank draft (EFT) saves $3 a month compared with credit card autopay.'],
   ['Does insurance cover my membership?', `HYPE accepts ${membership.insurance.slice(0, 4).join(', ')} and more. Bring your member ID to the front desk to activate.`],
@@ -38,7 +38,7 @@ const ld = [
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
 ];
 ---
-<Base title="Gym Membership in Dearborn Heights & Wayne · First Visit Free" description={`HYPE Athletics memberships in Dearborn Heights and Wayne, MI: full gym, group classes, free child care and Homework Club. Family and senior plans. First visit free with a day pass.`}
+<Base title={dayPassEnabled ? 'Gym Membership in Dearborn Heights & Wayne · First Visit Free' : 'Gym Membership in Dearborn Heights & Wayne · Join Online'} description={`HYPE Athletics memberships in Dearborn Heights and Wayne, MI. Individual, couple, family and senior plans. ${dayPassEnabled ? 'First visit free with a day pass.' : 'See prices and join online.'}`}
   ogPhoto="dh-fitness" jsonLd={ld} crumbs={[{ name: 'Membership', href: '/membership/' }]}>
 
   <section class="hero">
@@ -57,7 +57,7 @@ const ld = [
 
   <section class="section tint">
     <div class="wrap">
-      <div class="sec-head reveal"><div><p class="eyebrow">Included with every plan</p><h2 class="display h2">More than a gym</h2></div></div>
+      <div class="sec-head reveal"><div><p class="eyebrow">Included with Dearborn Heights plans</p><h2 class="display h2">More than a gym</h2></div></div>
       <ul class="perks reveal-stagger">
         {perks.map((p) => <li><Icon name={p.icon as any} size={24} /><h3 class="h4">{p.t}</h3><p class="small muted">{p.d}</p></li>)}
       </ul>
@@ -83,6 +83,7 @@ const ld = [
     </div>
   </section>
 
+  {dayPassEnabled && (
   <section class="section" id="day-pass">
     <div class="wrap tour-grid">
       <div class="stack-16">
@@ -94,6 +95,7 @@ const ld = [
       <div class="card form-card"><DayPass id="m-daypass" /></div>
     </div>
   </section>
+  )}
 
   <section class="section tint">
     <div class="wrap faq-wrap">

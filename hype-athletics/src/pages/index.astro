@@ -5,7 +5,7 @@ import Icon from '../components/Icon.astro';
 import ProgramCard from '../components/ProgramCard.astro';
 import PlanPicker from '../components/PlanPicker.astro';
 import FacilityTour from '../components/FacilityTour.astro';
-import { org, membership, locations } from '../data/site';
+import { org, membership, locations, dayPassEnabled } from '../data/site';
 import { currentPrograms, ageBuckets } from '../data/programs';
 
 const from = Math.min(...membership.locations.map((l) => l.tiers.find((t) => t.name === 'Individual')!.eft));
@@ -16,7 +16,7 @@ const varied = upcoming.filter((p, i, a) => a.findIndex((x) => x.sport === p.spo
 const featured = [...varied, ...upcoming.filter((p) => !varied.includes(p))].slice(0, 6);
 // Hero background: the Dearborn Heights courts. Add more entries here to bring back the crossfade.
 const heroSlides = [
-  { src: 'dh-courts-wide', label: '5 courts · Dearborn Heights', pos: 'center 60%' },
+  { src: 'dh-courts-wide', label: '8 courts · Dearborn Heights', pos: 'center 60%' },
 ];
 const sportsList = ['Basketball', 'Soccer', 'Volleyball', 'Tae Kwon Do', 'Boxing','Futsal', 'Pickleball', 'Gymnastics', 'Karate', 'Zumba', 'Strength', 'Speed & agility'];
 const ld = {
@@ -44,11 +44,20 @@ const ld = {
       <h1 class="display hero-h"><span class="ln">Bring the</span> <span class="ln accent">HYPE.</span></h1>
       <p class="lede">Gym, courts, turf and classes.<br />All in one membership.</p>
       <div class="btn-row">
-        <a href="/day-pass/" class="btn btn-primary btn-lg" data-track="daypass_click" data-placement="hero">Get a free day pass<Icon name="ArrowRight" size={18} /></a>
-        <a href="#plans" class="btn btn-secondary btn-lg" data-track="join_click" data-placement="hero">See plans</a>
+        {dayPassEnabled ? (
+          <>
+            <a href="/day-pass/" class="btn btn-primary btn-lg" data-track="daypass_click" data-placement="hero">Get a free day pass<Icon name="ArrowRight" size={18} /></a>
+            <a href="#plans" class="btn btn-secondary btn-lg" data-track="join_click" data-placement="hero">See plans</a>
+          </>
+        ) : (
+          <>
+            <a href="#plans" class="btn btn-primary btn-lg" data-track="join_click" data-placement="hero">Join online today<Icon name="ArrowRight" size={18} /></a>
+            <a href="/facilities/" class="btn btn-secondary btn-lg" data-track="tour_click" data-placement="hero">Take a tour</a>
+          </>
+        )}
       </div>
       <ul class="proof">
-        <li><Icon name="Check" size={14} />First visit free</li>
+        {dayPassEnabled ? <li><Icon name="Check" size={14} />First visit free</li> : <li><Icon name="Check" size={14} />Join online in minutes</li>}
         <li><Icon name="Check" size={14} />Free child care</li>
         <li class="hide-xs"><Icon name="Check" size={14} />Nonprofit since {org.founded}</li>
       </ul>
@@ -167,8 +176,17 @@ const ld = {
     <div class="wrap close-in">
       <h2 class="display h2">See you on the court.</h2>
       <div class="btn-row">
-        <a href="/day-pass/" class="btn btn-primary btn-lg" data-track="daypass_click" data-placement="footer_cta">Get a free day pass</a>
-        <a href="/membership/#plans" class="btn btn-secondary btn-lg" data-track="join_click" data-placement="footer_cta">Join now</a>
+        {dayPassEnabled ? (
+          <>
+            <a href="/day-pass/" class="btn btn-primary btn-lg" data-track="daypass_click" data-placement="footer_cta">Get a free day pass</a>
+            <a href="/membership/#plans" class="btn btn-secondary btn-lg" data-track="join_click" data-placement="footer_cta">Join now</a>
+          </>
+        ) : (
+          <>
+            <a href="/membership/#plans" class="btn btn-primary btn-lg" data-track="join_click" data-placement="footer_cta">Join online today</a>
+            <a href="/facilities/" class="btn btn-secondary btn-lg" data-track="tour_click" data-placement="footer_cta">Take a tour</a>
+          </>
+        )}
       </div>
       <p class="small muted phones">{Object.values(locations).slice(0, 2).map((l) => <span>{l.name} <a href={`tel:${l.phoneHref}`} class="mono">{l.phone}</a></span>)}</p>
     </div>

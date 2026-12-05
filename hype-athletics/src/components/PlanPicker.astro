@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { membership, locations, joinUrl } from '../data/site';
+import { membership, locations, joinUrl, dayPassEnabled } from '../data/site';
 const locs = membership.locations.map((m) => ({ id: m.id as 'dearborn-heights' | 'wayne', name: locations[m.id].name, access: m.access, tiers: m.tiers, join: joinUrl[m.id as 'dearborn-heights' | 'wayne'] }));
 const planNames = locs[0].tiers.map((t) => t.name);
 const blurbs: Record<string, string> = {
@@ -54,12 +54,14 @@ const d0 = locs[0];
     <p class="price"><span class="cur">$</span><span class="amt" data-sum-price>{d0.tiers[0].eft}</span><span class="per">/month</span></p>
     <ul class="checks small">
       <li><Icon name="Check" size={14} /><span data-sum-access>{d0.access}</span></li>
-      {membership.included.map((i) => <li><Icon name="Check" size={14} />{i}</li>)}
+      {locs.flatMap((l) => (membership.includedBy[l.id] ?? []).map((i) => <li data-perk-loc={l.id} hidden={l.id !== d0.id}><Icon name="Check" size={14} />{i}</li>))}
     </ul>
     <a href={d0.join} class="btn btn-primary btn-lg cta" rel="noopener" target="_blank" data-join data-track="join_click" data-placement="plan_picker" data-plan="Individual" data-location={d0.id} data-pay="eft">
       Join online<Icon name="ArrowUpRight" size={18} />
     </a>
-    <a href="/day-pass/" class="btn btn-secondary btn-lg cta2" data-track="daypass_click" data-placement="plan_picker">Try it first: free day pass</a>
+    {dayPassEnabled
+      ? <a href="/day-pass/" class="btn btn-secondary btn-lg cta2" data-track="daypass_click" data-placement="plan_picker">Try it first: free day pass</a>
+      : <a href="/facilities/" class="btn btn-secondary btn-lg cta2" data-track="tour_click" data-placement="plan_picker">See it first: book a tour</a>}
     <p class="fine small muted">You’ll finish joining on our secure member portal.</p>
   </aside>
 </div>
@@ -78,6 +80,7 @@ const d0 = locs[0];
       const name = (root.querySelector(`input[name="loc"][value="${loc}"]`)!.nextElementSibling!.querySelector('b')!).textContent;
       root.querySelector('[data-sum-label]')!.textContent = `${name} · ${plan}${pay === 'card' ? ' · Credit card' : ''}`;
       root.querySelector('[data-sum-access]')!.textContent = p.access;
+      root.querySelectorAll<HTMLElement>('[data-perk-loc]').forEach((el) => { el.hidden = el.dataset.perkLoc !== loc; });
       join.href = p.join;
       Object.assign(join.dataset, { plan, location: loc, pay });
     };

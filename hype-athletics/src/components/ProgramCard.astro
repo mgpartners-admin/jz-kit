@@ -14,7 +14,6 @@ const text = `${p.title} ${sport.name} ${loc.name} ${p.ages ?? ''} ${p.days ?? '
   <a href={`/programs/${p.slug}/`} class="cover" aria-label={`${p.title}${p.ages ? `, ${p.ages}` : ''}: details`}></a>
   <div class="top">
     <span class:list={['st', st.tone]}>{st.label}</span>
-    {p.spots && 50 >= p.spots && <span class="spots mono">{p.spots} spots left</span>}
   </div>
   <div class="tags small">
     {showSport && <span>{sport.name}</span>}

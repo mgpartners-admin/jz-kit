@@ -44,9 +44,9 @@ export const locations: Record<LocationId, {
     phone: '(313) 436-0043', phoneHref: '+13134360043',
     mapsUrl: 'https://www.google.com/maps/search/?api=1&query=23302+W+Warren+Ave+Dearborn+Heights+MI+48127',
     hours,
-    summary: 'Our flagship center: five basketball courts, an indoor track, an indoor soccer complex, a co-ed gym, a women-only gym and classroom space.',
+    summary: 'Our flagship center: eight basketball courts, an indoor track, an indoor soccer complex, a co-ed gym, a women-only gym and classroom space.',
     highlights: [
-      'Five basketball courts and an indoor track',
+      'Eight basketball courts and an indoor track',
       'Indoor turf soccer complex',
       'Co-ed gym and women-only gym',
       'Women-only group fitness',
@@ -174,6 +174,11 @@ export const gymnastics = {
 
 // ---------------------------------------------------------------- Membership
 
+// FREE DAY PASS SWITCH. false = the offer is hidden on every page, menu, button, FAQ and llms.txt,
+// and /day-pass/ sends visitors to /membership/. Set to true to bring all of it back at once.
+// Off since 2026-12-04: HYPE's CEO has not approved the offer or its rules yet.
+export const dayPassEnabled = false;
+
 export const membership = {
   signupUrl: 'https://signup.myiclubonline.com/iclub/signup/home.htm#plans?clubNumber=9554',
   dayPass: 'Free day pass',
@@ -201,7 +206,14 @@ export const membership = {
       ],
     },
   ],
+  // Perks by center. VERIFY every line with HYPE's membership lead (questions sheet, prep/33).
+  // Dearborn Heights list is from HYPE's own 2026 Instagram posts. Wayne's perks are not confirmed
+  // anywhere, so Wayne shows only what the plan itself states.
   included: ['Free group fitness classes', 'Free child care', 'Free fitness assessment with a certified trainer', 'Free after-school Homework Club for kids on your membership'],
+  includedBy: {
+    'dearborn-heights': ['Free group fitness classes', 'Free child care', 'Women-only gym, steam rooms and saunas', 'Free fitness assessment with a certified trainer', 'Free after-school Homework Club for kids on your membership'],
+    wayne: [],
+  } as Record<string, string[]>,
   insurance: ['SilverSneakers', 'Silver&Fit', 'Renew Active', 'Active&Fit', 'Active&Fit Enterprise', 'Prime Fitness', 'Peerfit', 'Wellhub (Gympass)'],
   guestPass: '$10 per guest pass. Members get three guest passes a year; member and guest must both be 18+ with valid ID.',
 };
@@ -212,7 +224,7 @@ export const rentals = {
   'dearborn-heights': {
     contact: { name: 'Zeinab Saab', email: 'zsaab@hypeathletics.org', phone: '(313) 436-0043', phoneHref: '+13134360043' },
     formUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSfAGWhxmEzl5xCf5RjG1g8Xguc2l2_1u27EFXzbWhQ32DJqRA/viewform',
-    blurb: 'A premier gymnasium with five basketball courts for tournaments, leagues, camps, training sessions, volleyball, futsal, expos and parties.',
+    blurb: 'A premier gymnasium with eight basketball courts for tournaments, leagues, camps, training sessions, volleyball, futsal, expos and parties.',
     idealFor: ['Tournaments', 'Leagues', 'Camps', 'Training sessions', 'Volleyball', 'Futsal', 'Expos', 'Parties (bounce houses through partners like Jokers)', 'Field trips (book 3 weeks ahead)'],
   },
   wayne: {
@@ -351,8 +363,8 @@ export type Space = {
   stat?: string; text: string; access: ('Members' | 'Programs' | 'Rentable' | 'Open to all')[];
 };
 export const spaces: Space[] = [
-  { id: 'courts', name: 'Basketball courts', location: 'dearborn-heights', photo: 'dh-courts', alt: 'Hardwood courts with the HYPE logo at center court', icon: 'Trophy', stat: '5 courts',
-    text: 'Five full hardwood courts with an indoor track around them. Home to our leagues, camps, tournaments and open gym.', access: ['Members', 'Programs', 'Rentable'] },
+  { id: 'courts', name: 'Basketball courts', location: 'dearborn-heights', photo: 'dh-courts', alt: 'Hardwood courts with the HYPE logo at center court', icon: 'Trophy', stat: '8 courts',
+    text: 'Eight hardwood courts and an indoor track above them. Home to our leagues, camps, tournaments and open gym.', access: ['Members', 'Programs', 'Rentable'] },
   { id: 'turf', name: 'Indoor turf', location: 'dearborn-heights', photo: 'dh-turf', alt: 'The indoor turf soccer field', icon: 'Goal', stat: 'Full field',
     text: 'A fully finished indoor soccer complex for clinics, futsal, game days and year-round training.', access: ['Programs', 'Rentable'] },
   { id: 'fitness', name: 'Cardio & fitness floor', location: 'dearborn-heights', photo: 'dh-fitness', alt: 'Rows of treadmills next to the lockers', icon: 'HeartPulse',
@@ -403,7 +415,9 @@ export const portals = {
 };
 
 export const joinUrl: Record<'dearborn-heights' | 'wayne', string> = {
-  // VERIFY: the old site only published club 9554. Confirm whether Wayne has its own club number.
+  // The old site only published club 9554 (Dearborn Heights in the ABC export). Wayne is club 9553 in ABC.
+  // VERIFY BEFORE LAUNCH: open the Wayne link in a browser and confirm Wayne's plans and prices show.
+  // Not tested as of 2026-12-04. If online join is off for 9553, HYPE's membership lead must switch it on in ABC.
   'dearborn-heights': 'https://signup.myiclubonline.com/iclub/signup/home.htm#plans?clubNumber=9554',
-  wayne: 'https://signup.myiclubonline.com/iclub/signup/home.htm#plans?clubNumber=9554',
+  wayne: 'https://signup.myiclubonline.com/iclub/signup/home.htm#plans?clubNumber=9553',
 };
