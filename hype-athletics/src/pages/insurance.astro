@@ -152,7 +152,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: f
     } else how.hidden = true;
     form.hidden = false; done.hidden = true; err.hidden = true;
     vPick.hidden = true; vAns.hidden = false;
-    track('insurance_pick', { insurer: current.id });
+    track('insurance_pick');   // the visitor's insurer is not sent to analytics or ad tags
     if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start', behavior: 'smooth' });
     if (matchMedia('(min-width: 1000px)').matches) (root.querySelector('#ins-name') as HTMLInputElement).focus({ preventScroll: true });
   };
@@ -177,10 +177,10 @@ const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: f
     go.disabled = false;
     const doneText = root.querySelector('[data-done-text]')!;
     if (ok) {
-      doneText.textContent = `Got it, ${name}. We’ll call you soon to confirm your coverage.`;
-      track('insurance_submit', { insurer: current?.id });
+      doneText.textContent = `Got it, ${name}. We’ll call you about your plan.`;
+      track('insurance_submit');
     } else {
-      doneText.innerHTML = `We couldn’t send that online. Call us at <a href="tel:+13134360043">(313) 436-0043</a> and we’ll check your coverage on the spot.`;
+      doneText.innerHTML = `We couldn’t send that online. Call us at <a href="tel:+13134360043">(313) 436-0043</a> and we’ll help you with your plan.`;
       track('form_fallback', { kind: 'insurance' });
     }
     done.dataset.state = ok ? 'ok' : 'fail';

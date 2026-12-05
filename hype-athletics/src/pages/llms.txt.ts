@@ -13,12 +13,12 @@ export const GET: APIRoute = () => {
   L.push('', '## Hours (Dearborn Heights; call Wayne at (734) 721-7400 for its hours)');
   for (const h of hours) L.push(`- ${h.days}: ${h.time}`);
   L.push('', '## Membership (monthly price by bank draft; credit card autopay costs more on most plans; an enrollment fee applies when joining)', `${dayPassEnabled ? 'Free day pass for first-time visitors (verify phone and email): https://hypeathletics.org/day-pass/. ' : ''}Dearborn Heights plans include ${membership.includedBy['dearborn-heights'].join(', ').toLowerCase()}. Join: https://hypeathletics.org/membership/`);
-  for (const m of membership.locations) L.push(`- ${locations[m.id].name} (${m.access.toLowerCase()}): ` + m.tiers.map((t) => `${t.name} $${t.eft}`).join(', '));
+  for (const m of membership.locations) L.push(`- ${locations[m.id].name} (${m.access}):` + m.tiers.map((t) => `${t.name} $${t.eft}`).join(', '));
   L.push(`- Insurance and employer fitness programs accepted: ${membership.insurance.join(', ')}. Coverage finder and eligibility help: https://hypeathletics.org/insurance/`);
   L.push('', '## Programs currently listed', 'Register online via the program page or at the front desk. Full list: https://hypeathletics.org/programs/');
   for (const p of currentPrograms) {
     const bits = [p.ages, p.days, p.time, p.dates ?? (p.ongoing ? 'ongoing' : ''), p.fee && `${p.fee}${p.feeNote ? ' ' + p.feeNote : ''}`].filter(Boolean).join('; ');
-    L.push(`- ${p.title} (${sports.find((s) => s.id === p.sport)!.name}, ${locations[p.location].name}): ${bits}. https://hypeathletics.org/programs/${p.slug}/`);
+    L.push(`- ${p.title} (${sports.find((s) => s.id === p.sport)!.name}, ${locations[p.location].name}): ${bits || `details not published, call ${locations[p.location].phone}`}. https://hypeathletics.org/programs/${p.slug}/`);
   }
   L.push('', '## Rentals', `- Dearborn Heights courts and gym: contact ${rentals['dearborn-heights'].contact.name}, ${rentals['dearborn-heights'].contact.email}, ${rentals['dearborn-heights'].contact.phone}.`);
   L.push(`- Wayne event hall (50-400 guests) and Belle Isle fields: contact ${rentals.wayne.contact.name}, ${rentals.wayne.contact.email}, ${rentals.wayne.contact.phone}.`);

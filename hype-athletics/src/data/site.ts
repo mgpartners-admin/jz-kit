@@ -76,7 +76,7 @@ export const locations: Record<LocationId, {
       'Indoor track',
       'Gymnastics with Michigan Academy of Gymnastics',
       'Event hall for 50–400 guests, with kitchen and catering',
-      'Child care for members',
+      // 'Child care for members' removed until HYPE confirms what Wayne plans include (master list A14).
     ],
   },
   'belle-isle': {
@@ -215,7 +215,7 @@ export const membership = {
     'dearborn-heights': ['Group fitness classes', 'Child care for young children while you work out', 'Women-only gym', 'Steam rooms and saunas', 'After-school tutoring for kids on your membership'],
     wayne: [],
   } as Record<string, string[]>,
-  insurance: ['SilverSneakers', 'Silver&Fit', 'Renew Active', 'Active&Fit', 'Active&Fit Enterprise', 'Prime Fitness', 'Peerfit', 'Wellhub (Gympass)'],
+  insurance: ['SilverSneakers', 'Silver&Fit', 'Renew Active', 'Active&Fit', 'Active&Fit Enterprise', 'Prime Fitness', 'Peerfit', 'Wellhub (formerly Gympass)'],
   guestPass: '$10 per guest pass. Members get three guest passes a year; member and guest must both be 18+ with valid ID.',
 };
 

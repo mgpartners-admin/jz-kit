@@ -23,7 +23,7 @@ const others = sports.filter((x) => x.id !== s.id && x.group !== 'training').sli
       <p class="eyebrow red">{s.group === 'adults' ? 'Adults' : s.group === 'training' ? 'Training' : 'Youth sports'}</p>
       <h1 class="display h1">{s.name}</h1>
       <p class="lede">{s.intro}</p>
-      {list.length > 0 && <a href="#programs" class="btn btn-primary btn-lg">{list.length} program{list.length === 1 ? '' : 's'} open<Icon name="ArrowDown" size={18} /></a>}
+      {list.length > 0 && <a href="#programs" class="btn btn-primary btn-lg">See {list.length} program{list.length === 1 ? '' : 's'}<Icon name="ArrowDown" size={18} /></a>}
     </div>
   </section>
 

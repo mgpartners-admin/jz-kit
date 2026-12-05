@@ -4,12 +4,12 @@ import PageHero from './PageHero.astro';
 import Photo from './Photo.astro';
 import Icon from './Icon.astro';
 import CtaBand from './CtaBand.astro';
-import { locations, programs, sports, rentals, membership, type LocationId } from '../data/site';
+import { locations, currentPrograms, sports, rentals, membership, type LocationId } from '../data/site';
 
 interface Props { id: LocationId; hero: string; heroAlt: string; gallery: { src: string; alt: string }[] }
 const { id, hero, heroAlt, gallery } = Astro.props;
 const l = locations[id];
-const here = programs.filter((p) => p.location === id);
+const here = currentPrograms.filter((p) => p.location === id);   // current list only, same as the programs page
 const sportList = sports.filter((s) => here.some((p) => p.sport === s.id));
 const plans = membership.locations.find((m) => m.id === id);
 const rent = rentals[id];
@@ -59,7 +59,7 @@ const jsonLd = {
     <section class="section tint">
       <div class="wrap">
         <div class="sec-head">
-          <div><p class="eyebrow">Programs at {l.name}</p><h2 class="display h2">{here.length} programs open</h2></div>
+          <div><p class="eyebrow">Programs at {l.name}</p><h2 class="display h2">{here.length} program{here.length === 1 ? '' : 's'} listed</h2></div>
           <a href={`/programs/?loc=${id}`} class="btn btn-secondary">See them all<Icon name="ArrowRight" size={16} /></a>
         </div>
         <ul class="sport-links">
@@ -76,7 +76,7 @@ const jsonLd = {
     <section class="section">
       <div class="wrap">
         <div class="sec-head">
-          <div><p class="eyebrow">Membership</p><h2 class="display h2">Join {l.name}</h2><p class="lede">{plans.access}. Includes free group fitness classes and child care.</p></div>
+          <div><p class="eyebrow">Membership</p><h2 class="display h2">Join {l.name}</h2><p class="lede">{plans.access}.{id === 'dearborn-heights' && ' Includes group fitness classes and child care for young children while you work out.'}</p></div>
           <a href="/membership/" class="btn btn-primary">Compare plans</a>
         </div>
         <div class="table-wrap">
