@@ -18,7 +18,11 @@ const featured = [...varied, ...upcoming.filter((p) => !varied.includes(p))].sli
 const heroSlides = [
   { src: 'dh-courts-wide', label: '8 courts · Dearborn Heights', pos: 'center 60%' },
 ];
-const sportsList = ['Basketball', 'Soccer', 'Volleyball', 'Tae Kwon Do', 'Boxing','Futsal', 'Pickleball', 'Gymnastics', 'Karate', 'Zumba', 'Strength', 'Speed & agility'];
+// Hero video. null = photo only. To turn it on, put the two cut files in public/video/ and set:
+//   const heroVideo = { desktop: '/video/hero-desktop.mp4', mobile: '/video/hero-mobile.mp4' };
+// Both files must be muted, short loops, and under 5 MB each (the repo check refuses larger files).
+const heroVideo: { desktop: string; mobile: string } | null = null;
+const sportsList =['Basketball', 'Soccer', 'Volleyball', 'Tae Kwon Do', 'Boxing','Futsal', 'Pickleball', 'Gymnastics', 'Karate', 'Zumba', 'Strength', 'Speed & agility'];
 const ld = {
   '@context': 'https://schema.org', '@type': 'WebSite', name: 'HYPE Athletics', url: 'https://hypeathletics.org/',
   publisher: { '@id': 'https://hypeathletics.org/#org' },
@@ -26,7 +30,7 @@ const ld = {
 ---
 <Base bare
   title="HYPE Athletics | Gym, Courts & Youth Sports in Dearborn Heights & Wayne, MI"
-  description={`Gym memberships with free child care and group classes, plus youth leagues, camps and court rentals at HYPE Athletics in Dearborn Heights and Wayne, MI. Your first visit is free.`}
+  description={`Gym memberships with free child care and group classes, plus youth leagues, camps and court rentals at HYPE Athletics in Dearborn Heights and Wayne, MI.${dayPassEnabled ? ' Your first visit is free.' : ' See plans and join online.'}`}
   jsonLd={ld}>
 
   <!-- 1 · Hero: one promise, one action -->
@@ -38,6 +42,12 @@ const ld = {
           <span class="slide-tag mono">{h.label}</span>
         </div>
       ))}
+      {heroVideo && (
+        <video class="hero-video" autoplay muted loop playsinline preload="metadata" disablepictureinpicture>
+          <source media="(max-width: 719px)" src={heroVideo.mobile} type="video/mp4" />
+          <source src={heroVideo.desktop} type="video/mp4" />
+        </video>
+      )}
     </div>
     <div class="wrap hero-in">
       <p class="eyebrow">Dearborn Heights · Wayne · Since {org.founded}</p>
@@ -206,6 +216,10 @@ const ld = {
   .slide:only-child { animation: none; opacity: 1; }
   .slide:only-child :global(img) { animation: zoom 18s var(--ease-out) both; }
   @keyframes fade-first { 0% { opacity: 1; } 25% { opacity: 1; } 29% { opacity: 0; } 96% { opacity: 0; } 100% { opacity: 1; } }
+  /* Hero video sits on top of the photo, so the photo shows while it loads or if it cannot play. */
+  .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero:has(.hero-video) .slide-tag { display: none; }
+  @media (prefers-reduced-motion: reduce) { .hero-video { display: none; } }
   .slide-tag { position: absolute; right: max(20px, var(--gutter-r)); top: 20px; z-index: 1; font-size: var(--t-11); letter-spacing: .08em; text-transform: uppercase; color: #fff; background: rgb(0 0 0 / .55); padding: 6px 10px; border-radius: var(--r-full); backdrop-filter: blur(6px); }
   @media (prefers-reduced-motion: reduce) { .slide { animation: none !important; } .slide:not(:first-child) { display: none; } .slide :global(img) { animation: none !important; } }
   .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--hero-scrim), linear-gradient(0deg, rgb(0 0 0 / .65), transparent 50%); }
