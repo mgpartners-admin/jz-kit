@@ -1,5 +1,8 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { readFileSync } from 'node:fs';
+
+const dayPassOn = /export const dayPassEnabled = true/.test(readFileSync(new URL('./src/data/site.ts', import.meta.url), 'utf8'));
 
 // Old WordPress URLs that no longer exist. Cloudflare Pages also reads public/_redirects for true 301s.
 const redirects = {
@@ -21,7 +24,9 @@ export default defineConfig({
   site: 'https://hypeathletics.org',
   trailingSlash: 'always',
   redirects,
-  integrations: [sitemap()],
+  // While the free day pass is switched off in src/data/site.ts, /day-pass/ is only a forwarding page,
+  // so it stays out of the sitemap. Flipping the switch back puts it in again with no change here.
+  integrations: [sitemap({ filter: (page) => dayPassOn || !page.includes('/day-pass/') })],
   image: { responsiveStyles: false },
   build: { inlineStylesheets: 'auto' },
 });

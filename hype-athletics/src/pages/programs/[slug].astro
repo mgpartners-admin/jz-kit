@@ -14,6 +14,11 @@ const sport = sportById[p.sport];
 const loc = locations[p.location];
 const st = status(p);
 const related = currentPrograms.filter((x) => x.slug !== p.slug && (x.sport === p.sport || x.location === p.location)).sort((a, b) => Number(b.sport === p.sport) - Number(a.sport === p.sport)).slice(0, 3);
+// Programs that share a name (two Friday Futsal groups, three Tae Kwon Do classes) get their age group
+// and days in the search title, so no two pages have the same title.
+const sharesName = currentPrograms.some((x) => x.slug !== p.slug && x.title === p.title && x.location === p.location);
+const tag = sharesName ? [p.ages, p.days].filter(Boolean).join(', ') : '';
+const seoTitle = `${p.title}${tag ? ` (${tag})` : ''} · ${loc.name}`;
 const tbd = 'Call for details';
 const facts = [
   ['Who', p.ages ?? tbd],
@@ -38,7 +43,7 @@ const ld = p.start ? {
   provider: { '@id': 'https://hypeathletics.org/#org' }, areaServed: place, ...(offer ? { offers: offer } : {}),
 };
 ---
-<Base title={`${p.title} · ${loc.name}`} description={desc} ogPhoto={sport.photo} jsonLd={ld}
+<Base title={seoTitle} description={desc} ogPhoto={sport.photo} jsonLd={ld}
   crumbs={[{ name: 'Programs', href: '/programs/' }, { name: sport.name, href: `/${sport.id}/` }, { name: p.title, href: `/programs/${p.slug}/` }]}>
   <section class="hero">
     <div class="wrap grid2">
