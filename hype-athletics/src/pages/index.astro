@@ -17,11 +17,14 @@ const featured = [...varied, ...upcoming.filter((p) => !varied.includes(p))].sli
 // Hero background: the Dearborn Heights courts. Add more entries here to bring back the crossfade.
 const heroSlides = [
   { src: 'dh-courts-wide', label: '8 courts · Dearborn Heights', pos: 'center 60%' },
+  { src: 'dh-gym', label: 'Training floor · Dearborn Heights', pos: 'center 55%' },
+  { src: 'dh-equipment', label: 'Fitness center · Dearborn Heights', pos: 'center 50%' },
+  { src: 'dh-turf', label: 'Indoor turf · Dearborn Heights', pos: 'center 60%' },
 ];
 // Hero video. null = photo only. To turn it on, put the two cut files in public/video/ and set:
 //   const heroVideo = { desktop: '/video/hero-desktop.mp4', mobile: '/video/hero-mobile.mp4' };
 // Both files must be muted, short loops, and under 5 MB each (the repo check refuses larger files).
-const heroVideo: { desktop: string; mobile: string } | null = { desktop: '/video/hero-desktop.mp4', mobile: '/video/hero-mobile.mp4' };
+const heroVideo: { mobile: string } | null = { mobile: '/video/hero-mobile.mp4' };
 const sportsList =['Basketball', 'Soccer', 'Volleyball', 'Tae Kwon Do', 'Boxing','Futsal', 'Pickleball', 'Gymnastics', 'Karate', 'Zumba', 'Strength', 'Speed & agility'];
 const ld = {
   '@context': 'https://schema.org', '@type': 'WebSite', name: 'HYPE Athletics', url: 'https://hypeathletics.org/',
@@ -45,7 +48,6 @@ const ld = {
       {heroVideo && (
         <video class="hero-video" autoplay muted loop playsinline preload="metadata" disablepictureinpicture>
           <source media="(max-width: 719px)" src={heroVideo.mobile} type="video/mp4" />
-          <source src={heroVideo.desktop} type="video/mp4" />
         </video>
       )}
     </div>
@@ -207,18 +209,21 @@ const ld = {
   .hero { position: relative; min-height: calc(100svh - var(--header-h) - var(--mobile-bar)); max-height: 960px; display: grid; align-items: end; overflow: hidden; isolation: isolate; }
   /* Crossfade through four real spaces, 6s each. Reduced motion: first slide only. */
   .slides { position: absolute; inset: 0; z-index: -2; }
-  .slide { position: absolute; inset: 0; opacity: 0; animation: fade 24s linear infinite; animation-delay: calc(var(--i) * 6s - 0.01s); }
+  .slide { position: absolute; inset: 0; opacity: 0; animation: fade 24s ease-in-out infinite; animation-delay: calc(var(--i) * 6s - 0.01s); }
   .slide:first-child { opacity: 1; }
   .slide :global(img) { animation: drift 24s linear infinite; animation-delay: inherit; }
-  @keyframes fade { 0% { opacity: 0; } 4% { opacity: 1; } 25% { opacity: 1; } 29% { opacity: 0; } 100% { opacity: 0; } }
-  @keyframes drift { 0% { transform: scale(1.1); } 30% { transform: scale(1); } 100% { transform: scale(1); } }
+  /* Each photo fades in over 1.7s while the one before fades out, and drifts slowly the whole time it shows. */
+  @keyframes fade { 0% { opacity: 0; } 7% { opacity: 1; } 25% { opacity: 1; } 32% { opacity: 0; } 100% { opacity: 0; } }
+  @keyframes drift { 0% { transform: scale(1.12) translate3d(1.2%, 0, 0); } 32% { transform: scale(1.02) translate3d(-0.6%, 0, 0); } 100% { transform: scale(1.02) translate3d(-0.6%, 0, 0); } }
   .slide:first-child { animation-name: fade-first; }
   .slide:only-child { animation: none; opacity: 1; }
   .slide:only-child :global(img) { animation: zoom 18s var(--ease-out) both; }
-  @keyframes fade-first { 0% { opacity: 1; } 25% { opacity: 1; } 29% { opacity: 0; } 96% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes fade-first { 0% { opacity: 1; } 25% { opacity: 1; } 32% { opacity: 0; } 93% { opacity: 0; } 100% { opacity: 1; } }
   /* Hero video sits on top of the photo, so the photo shows while it loads or if it cannot play. */
   .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .hero:has(.hero-video) .slide-tag { display: none; }
+  /* Video is phones only (Jamal, 2026-12-05: desktop goes back to the photo slideshow). */
+  @media (min-width: 720px) { .hero-video { display: none; } }
+  @media (max-width: 719px) { .hero:has(.hero-video) .slide-tag { display: none; } }
   .slide-tag { position: absolute; right: max(20px, var(--gutter-r)); top: 20px; z-index: 1; font-size: var(--t-11); letter-spacing: .08em; text-transform: uppercase; color: #fff; background: rgb(0 0 0 / .55); padding: 6px 10px; border-radius: var(--r-full); backdrop-filter: blur(6px); }
   @media (prefers-reduced-motion: reduce) { .slide { animation: none !important; } .slide:not(:first-child) { display: none; } .slide :global(img) { animation: none !important; } }
   .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--hero-scrim), linear-gradient(0deg, rgb(0 0 0 / .65), transparent 50%); }
