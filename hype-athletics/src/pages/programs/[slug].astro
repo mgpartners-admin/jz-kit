@@ -26,7 +26,7 @@ const facts = [
 const name = `${p.title}${p.ages ? ` (${p.ages})` : ''}`;
 const desc = `${p.title} at HYPE Athletics ${loc.name}. ${[p.ages, p.days, p.time, p.dates, p.fee && `${p.fee}${p.feeNote ? ' ' + p.feeNote : ''}`].filter(Boolean).join(' · ')}. ${p.blurb}`.slice(0, 160);
 const place = { '@type': 'Place', name: loc.fullName, address: { '@type': 'PostalAddress', streetAddress: loc.street, addressLocality: loc.city, addressRegion: loc.region, postalCode: loc.zip, addressCountry: 'US' } };
-const offer = p.fee && /\d/.test(p.fee) ? { '@type': 'Offer', price: p.fee.replace(/[^\d.]/g, ''), priceCurrency: 'USD', url: p.url, availability: 'https://schema.org/InStock' } : undefined;
+const offer = p.fee && /\d/.test(p.fee) ? { '@type': 'Offer', price: p.fee.replace(/[^\d.]/g, ''), priceCurrency: 'USD', url: `https://hypeathletics.org/programs/${p.slug}/` } : undefined;
 const ld = p.start ? {
   '@context': 'https://schema.org', '@type': 'SportsEvent', name, description: p.blurb, sport: sport.name,
   startDate: p.start, endDate: p.end ?? p.start, eventStatus: 'https://schema.org/EventScheduled',
@@ -66,6 +66,7 @@ const ld = p.start ? {
       <dl class="board">
         {facts.map(([k, v]) => <div><dt>{k}</dt><dd class={v === tbd ? 'tbd' : undefined}>{v}</dd></div>)}
       </dl>
+      <p class="small muted note">Schedule and fee as listed on Nov 18, 2026. {p.url ? 'The registration page has the latest details.' : `Call ${loc.phone} to confirm before you come.`}</p>
       {p.todo?.length ? <p class="small muted note">For the details not listed here, call <a href={`tel:${loc.phoneHref}`}>{loc.phone}</a> and we’ll help.</p> : null}
     </div>
   </section>
@@ -75,9 +76,11 @@ const ld = p.start ? {
       <div class="stack-16">
         <h2 class="display h3">Good to know</h2>
         <ul class="checks small">
-          <li><Icon name="Check" size={14} />Registration and payment happen on our secure LeagueApps page.</li>
-          <li><Icon name="Check" size={14} />Full refund if HYPE cancels a session. Other refund rules vary by program.</li>
-          <li><Icon name="Check" size={14} />Membership isn’t required, but members get child care and the Homework Club free.</li>
+          {p.url
+            ? <li><Icon name="Check" size={14} />The Register button opens a secure registration page where you sign up and pay.</li>
+            : <li><Icon name="Check" size={14} />Register in person at the HYPE {loc.name} front desk, or call us.</li>}
+          <li><Icon name="Check" size={14} />Refund rules are on the Program policies page.</li>
+          <li><Icon name="Check" size={14} />You don’t need a membership to register.</li>
         </ul>
         <a href="/policies-2/" class="link-arrow">Program policies<Icon name="ArrowRight" size={14} /></a>
       </div>

@@ -15,7 +15,7 @@ const cols = [
       <div class="intro">
         <a href="/" class="f-logo" aria-label="HYPE Athletics home"><Logo /></a>
         <p class="tag display">Helping Youth Progress &amp; Excel</p>
-        <p class="small muted">A Wayne County nonprofit since {org.founded}.</p>
+        <p class="small muted">A Wayne County nonprofit, founded in {org.founded}. Membership and program fees go back into our centers and youth programs.</p>
       </div>
       {cols.map((c) => (
         <nav aria-label={c.title}>
@@ -36,7 +36,7 @@ const cols = [
         </div>
       ))}
       <div>
-        <p class="h4">Hours</p>
+        <p class="h4">Hours · Dearborn Heights</p>
         <dl class="small hours">{hours.map((h) => <div><dt>{h.days}</dt><dd class="mono">{h.time}</dd></div>)}</dl>
       </div>
     </div>

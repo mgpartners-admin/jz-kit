@@ -3,7 +3,7 @@ import Page from '../components/Page.astro';
 import Photo from '../components/Photo.astro';
 import Icon from '../components/Icon.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { org } from '../data/site';
+import { org, sports } from '../data/site';
 ---
 <Page title="Our story" seoTitle="About HYPE Athletics" description="HYPE Athletics is a Wayne County nonprofit founded in 2001 by Ali Sayed to provide drug-free, violence-free sports and community programs for kids and adults."
   eyebrow="About HYPE · Since 2001" lede="HYPE stands for Helping Youth Progress & Excel. We are a nonprofit that uses sports, education and mentoring to build healthier, safer communities across Wayne County."
@@ -31,9 +31,9 @@ import { org } from '../data/site';
         <div><dt>Founded</dt><dd class="display">2001</dd></div>
         <div><dt>Recreation centers</dt><dd class="display">2</dd></div>
         <div><dt>Acres managed on Belle Isle</dt><dd class="display">38</dd></div>
-        <div><dt>Basketball courts in Dearborn Heights</dt><dd class="display">5</dd></div>
-        <div><dt>Free Summer Discovery sites</dt><dd class="display">10</dd></div>
-        <div><dt>Sports and training programs</dt><dd class="display">12</dd></div>
+        <div><dt>Basketball courts in Dearborn Heights</dt><dd class="display">8</dd></div>
+        <div><dt>Summer Discovery sites in 2026</dt><dd class="display">10</dd></div>
+        <div><dt>Sports and training programs</dt><dd class="display">{sports.length}</dd></div>
       </dl>
     </div>
   </section>
@@ -46,7 +46,7 @@ import { org } from '../data/site';
     </div>
   </section>
 
-  <CtaBand title="Support the mission" text="Donations fund scholarships, free summer camp and low-cost leagues.">
+  <CtaBand title="Support the mission" text="HYPE is a nonprofit. Gifts support youth sports, education and community programs.">
     <a href="/donate/" class="btn btn-primary btn-lg"><Icon name="Heart" size={16} />Donate</a>
     <a href="/volunteer/" class="btn btn-secondary btn-lg">Volunteer</a>
   </CtaBand>

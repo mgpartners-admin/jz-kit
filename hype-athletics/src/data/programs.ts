@@ -169,7 +169,7 @@ export const programs: Program[] = [
 
   // ---------------------------------------------------------------- Training
   { slug: 'sports-performance-training', title: 'Sports Fitness & Performance Training', sport: 'speed-strength', location: 'dearborn-heights',
-    ages: 'Ages 7–16', days: 'Tue & Thu', time: '5:00–6:00 PM', ongoing: true, fee: '$100', feeNote: 'per session block',
+    ages: 'Ages 7–16', days: 'Tue & Thu', time: '5:00–6:00 PM', ongoing: true, fee: '$100', feeNote: 'call to confirm what this covers', // VERIFY: public page said $100 a month at the front desk (master question list C9)
     url: 'https://hypedearborn.leagueapps.com/events/4747103-sports-fitness--performance-training',
     blurb: 'Agility, balance, core strength, speed mechanics and more with Coach Anthony. Limited to 15 athletes.', todo: ['current session dates'] },
   { slug: 'hype-skillz-jamey-petree', title: 'HYPE Skillz with Jamey Petree', sport: 'basketball-training', location: 'dearborn-heights',

@@ -10,9 +10,9 @@ export const GET: APIRoute = () => {
   L.push(`> ${org.name} (${org.expansion}) is a nonprofit recreation and youth-development organization in Wayne County, Michigan, founded in ${org.founded} by ${org.founder}. It runs recreation centers in Dearborn Heights and Wayne and manages the Belle Isle Athletic Complex in Detroit.`, '');
   L.push('## Locations');
   for (const l of Object.values(locations)) L.push(`- ${l.fullName}: ${l.street}, ${l.city}, ${l.region} ${l.zip}. Phone ${l.phone}. ${l.summary} https://hypeathletics.org/${l.id}/`);
-  L.push('', '## Hours (Dearborn Heights and Wayne)');
+  L.push('', '## Hours (Dearborn Heights; call Wayne at (734) 721-7400 for its hours)');
   for (const h of hours) L.push(`- ${h.days}: ${h.time}`);
-  L.push('', '## Membership (monthly; bank draft price, credit card +$3)', `${dayPassEnabled ? 'Free day pass for first-time visitors (verify phone and email): https://hypeathletics.org/day-pass/. ' : ''}Dearborn Heights plans include ${membership.includedBy['dearborn-heights'].join(', ').toLowerCase()}. Join: https://hypeathletics.org/membership/`);
+  L.push('', '## Membership (monthly price by bank draft; credit card autopay costs more on most plans; an enrollment fee applies when joining)', `${dayPassEnabled ? 'Free day pass for first-time visitors (verify phone and email): https://hypeathletics.org/day-pass/. ' : ''}Dearborn Heights plans include ${membership.includedBy['dearborn-heights'].join(', ').toLowerCase()}. Join: https://hypeathletics.org/membership/`);
   for (const m of membership.locations) L.push(`- ${locations[m.id].name} (${m.access.toLowerCase()}): ` + m.tiers.map((t) => `${t.name} $${t.eft}`).join(', '));
   L.push(`- Insurance and employer fitness programs accepted: ${membership.insurance.join(', ')}. Coverage finder and eligibility help: https://hypeathletics.org/insurance/`);
   L.push('', '## Programs currently listed', 'Register online via the program page or at the front desk. Full list: https://hypeathletics.org/programs/');
@@ -25,7 +25,7 @@ export const GET: APIRoute = () => {
   L.push('- Quote form: https://hypeathletics.org/rentals/');
   L.push('', '## Upcoming events');
   for (const e of events) L.push(`- ${e.title}: ${e.dateLabel}. ${e.blurb}`);
-  L.push('', '## Community services', '- Free Summer Discovery program for incoming grades 1-10 at 10 Wayne County sites: https://hypeathletics.org/summer-discovery/', '- S.A.F.E. substance abuse prevention and support, academic assistance, vocational training, annual scholarship: https://hypeathletics.org/social-services/');
+  L.push('', '## Community services', '- Summer Discovery, a free summer program (2027 dates and sites not yet announced): https://hypeathletics.org/summer-discovery/', '- S.A.F.E. substance abuse prevention and support, academic assistance, vocational training, annual scholarship: https://hypeathletics.org/social-services/');
   L.push('', '## Contact', `- ${org.phone} · ${org.email} · https://hypeathletics.org/contact-us/`, '');
   return new Response(L.join('\n'), { headers: { 'content-type': 'text/plain; charset=utf-8' } });
 };

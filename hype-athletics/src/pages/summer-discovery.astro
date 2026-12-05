@@ -4,16 +4,17 @@ import Photo from '../components/Photo.astro';
 import Icon from '../components/Icon.astro';
 import { summerDiscovery as sd } from '../data/site';
 ---
-<Page title="Summer Discovery" seoTitle="Free Summer Discovery Camp for Grades 1–10" description="HYPE Summer Discovery: a free five-week summer program for incoming grades 1–10 with academics, enrichment and daily meals at 10 Wayne County sites. Enrollment opens March 1, 2027."
-  eyebrow="Free summer program" lede="Five weeks of learning, adventure and friendship, free for families. Three hours of academics every day plus enrichment, sports and meals."
+<Page title="Summer Discovery" seoTitle="Free Summer Discovery Camp for Grades 1–10" description="HYPE Summer Discovery: a free summer program for Wayne County students with academics, enrichment and daily meals. See how the 2026 program ran; 2027 details will be posted when announced."
+  eyebrow="Free summer program" lede="A summer of learning, adventure and friendship. In 2026 the program ran five weeks and was free for families, with three hours of academics every day plus enrichment, sports and meals."
   photo="summer-camp" photoAlt="Kids playing outdoor games on a grass field at Summer Discovery">
   <div slot="hero" class="stack-16">
     <p class="status"><Icon name="CalendarClock" size={16} />{sd.status}</p>
-    <div class="btn-row"><a href="#sites" class="btn btn-primary btn-lg">See the 10 sites</a><a href={sd.hiringUrl} class="btn btn-secondary btn-lg" rel="noopener" target="_blank">We’re hiring counselors</a></div>
+    <div class="btn-row"><a href="#sites" class="btn btn-primary btn-lg">See the 2026 sites</a></div>
   </div>
 
   <section class="section">
     <div class="wrap">
+      <p class="eyebrow" style="margin-bottom:16px">The 2026 program</p>
       <dl class="hl">
         {sd.highlights.map((h) => <div class="card"><dt>{h.label}</dt><dd>{h.value}</dd></div>)}
       </dl>
@@ -24,8 +25,8 @@ import { summerDiscovery as sd } from '../data/site';
     <div class="wrap two">
       <div class="stack-16">
         <p class="eyebrow">Program locations</p>
-        <h2 class="display h2">10 sites across Wayne County</h2>
-        <p class="muted">Space is limited at every site. Registration links for each site go live when enrollment opens on March 1, 2027. Check back then and register early.</p>
+        <h2 class="display h2">Where it ran in 2026</h2>
+        <p class="muted">Summer Discovery ran at these 10 sites across Wayne County in 2026. The 2027 sites and enrollment date will be posted here when they are announced.</p>
         <p class="small muted">Questions? Call Camp HYPE at <a href="tel:+13134360043,125">{sd.campPhoneExt}</a>.</p>
       </div>
       <ol class="sites">{sd.sites.map((s, i) => <li><span class="mono n">{String(i + 1).padStart(2, '0')}</span>{s}</li>)}</ol>

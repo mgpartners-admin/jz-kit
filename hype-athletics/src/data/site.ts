@@ -51,9 +51,9 @@ export const locations: Record<LocationId, {
       'Co-ed gym and women-only gym',
       'Women-only group fitness',
       'Personal training and nutrition',
-      'Men’s and women’s steam rooms and saunas',
+      'Steam rooms and saunas',
       'Martial arts studio',
-      'HYPE Hoops Café',
+      'Café',
       'Child care for members',
     ],
   },
@@ -66,7 +66,9 @@ export const locations: Record<LocationId, {
     city: 'Wayne', region: 'MI', zip: '48184',
     phone: '(734) 721-7400', phoneHref: '+17347217400',
     mapsUrl: 'https://www.google.com/maps/search/?api=1&query=4635+Howe+Rd+Wayne+MI+48184',
-    hours,
+    // Wayne hours are NOT published until HYPE confirms them (master question list A21).
+    // Sources conflict: a Wayne Instagram post says 6 AM to 11 PM on weekdays; Wayne's Google listing
+    // showed "Closes 10 PM" on Tue 2026-11-24. Add `hours: wayneHours` here once confirmed.
     summary: 'Courts, a full fitness floor, an indoor track, gymnastics, and an event hall for 50 to 400 guests.',
     highlights: [
       'Basketball and volleyball courts',
@@ -132,7 +134,7 @@ export const sports: Sport[] = [
     intro: 'Structured training in self-defense, striking and form builds strength, balance, focus and respect. Classes for ages 4 through adult.' },
   { id: 'boxing', name: 'Boxing', nav: 'Boxing', group: 'sports', photo: 'boxing',
     headline: 'Boxing fitness and training',
-    intro: 'Young, old, in shape or out of shape, with no experience or as a competitive athlete: start whenever you are ready. Youth and adult classes run every week.' },
+    intro: 'Young, old, in shape or out of shape, with no experience or as a competitive athlete: start whenever you are ready.' },
   { id: 'football', name: 'Football', nav: 'Football', group: 'sports', photo: 'football',
     headline: 'Football fundamentals and leadership',
     intro: 'Athletes learn position-specific skills, game strategy and proper technique in a safe, structured and competitive environment.' },
@@ -209,9 +211,8 @@ export const membership = {
   // Perks by center. VERIFY every line with HYPE's membership lead (questions sheet, prep/33).
   // Dearborn Heights list is from HYPE's own 2026 Instagram posts. Wayne's perks are not confirmed
   // anywhere, so Wayne shows only what the plan itself states.
-  included: ['Free group fitness classes', 'Free child care', 'Free fitness assessment with a certified trainer', 'Free after-school Homework Club for kids on your membership'],
   includedBy: {
-    'dearborn-heights': ['Free group fitness classes', 'Free child care', 'Women-only gym, steam rooms and saunas', 'Free fitness assessment with a certified trainer', 'Free after-school Homework Club for kids on your membership'],
+    'dearborn-heights': ['Group fitness classes', 'Child care for young children while you work out', 'Women-only gym', 'Steam rooms and saunas', 'After-school tutoring for kids on your membership'],
     wayne: [],
   } as Record<string, string[]>,
   insurance: ['SilverSneakers', 'Silver&Fit', 'Renew Active', 'Active&Fit', 'Active&Fit Enterprise', 'Prime Fitness', 'Peerfit', 'Wellhub (Gympass)'],
@@ -268,17 +269,13 @@ export const events = [
     title: 'HYPE 26th Anniversary Gala',
     date: '2027-04-08',
     dateLabel: 'Thursday, April 8, 2027',
-    location: 'dearborn-heights' as LocationId,
-    blurb: 'Our annual celebration of 26 years of youth programs in Wayne County. Sponsorship and ticket details will be announced soon.',
+    // Venue not announced (the source gives the date only). Add `location` once HYPE confirms it.
+    location: undefined as LocationId | undefined,
+    blurb: 'Our annual celebration of 26 years of youth programs in Wayne County. Venue, sponsorship and ticket details will be announced soon.',
     contact: 'Sponsorship questions: Ali Faraj, afaraj@hypeathletics.org',
+    href: undefined as string | undefined,
   },
-  {
-    title: 'Summer Discovery 2027 enrollment opens',
-    date: '2027-03-01',
-    dateLabel: 'Monday, March 1, 2027',
-    blurb: 'Free five-week summer program for incoming grades 1–10 at 10 sites across Wayne County. Registration links go live on March 1.',
-    href: '/summer-discovery/',
-  },
+  // Summer Discovery 2027 is not listed as a dated event: HYPE has not announced a 2027 enrollment date.
 ];
 
 export const closures2026 = {
@@ -332,7 +329,8 @@ export const sponsors = [
 // ---------------------------------------------------------------- Summer Discovery
 
 export const summerDiscovery = {
-  status: 'Accepting applications January 2027 · Enrollment opens March 1, 2027',
+  // 2027 is not announced. Everything below describes the 2026 program and is labelled that way on the page.
+  status: '2027 dates and sites will be posted here when they are announced',
   highlights: [
     { label: 'Cost', value: 'Free' },
     { label: 'Grades', value: 'Incoming 1–10' },
@@ -376,13 +374,13 @@ export const spaces: Space[] = [
   { id: 'womens-gym', name: 'Women-only gym', location: 'dearborn-heights', icon: 'Users',
     text: 'A private gym and group fitness classes for women only.', access: ['Members'] },
   { id: 'sauna', name: 'Steam rooms & saunas', location: 'dearborn-heights', icon: 'Flame',
-    text: 'Separate men’s and women’s steam rooms and saunas for recovery.', access: ['Members'] },
+    text: 'Steam rooms and saunas for recovery after a workout.', access: ['Members'] },
   { id: 'studio', name: 'Martial arts studio', location: 'dearborn-heights', icon: 'Swords',
     text: 'Home of Tae Kwon Do and boxing. Open to non-members for classes.', access: ['Programs', 'Open to all'] },
-  { id: 'kids', name: 'Child care & Homework Club', location: 'dearborn-heights', icon: 'Baby',
-    text: 'Free child care while you work out, plus the after-school Homework Club with STEM, robotics and art.', access: ['Members'] },
-  { id: 'cafe', name: 'HYPE Hoops Café', location: 'dearborn-heights', photo: 'meals', alt: 'Fresh prepared meals from the café', icon: 'Coffee',
-    text: 'Fresh meals daily from Chef Ali Fawaz, ready to grab after your workout.', access: ['Open to all'] },
+  { id: 'kids', name: 'Child care & after-school tutoring', location: 'dearborn-heights', icon: 'Baby',
+    text: 'Child care for young children while you work out, plus after-school tutoring for kids on your membership.', access: ['Members'] },
+  { id: 'cafe', name: 'Café', location: 'dearborn-heights', photo: 'meals', alt: 'Fresh prepared meals from the café', icon: 'Coffee',
+    text: 'Food and snacks for players, families and members, right inside the center.', access: ['Open to all'] },
 
   { id: 'wayne-courts', name: 'Gymnasium', location: 'wayne', photo: 'wayne-courts', alt: 'Courts under red roof trusses at HYPE Wayne', icon: 'Trophy',
     text: 'Basketball and volleyball courts under a high-truss roof. Home of the HYPE Wayne leagues.', access: ['Members', 'Programs', 'Rentable'] },

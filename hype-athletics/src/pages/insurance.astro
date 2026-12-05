@@ -13,14 +13,15 @@ const data = JSON.stringify({
   programs: Object.fromEntries(insurancePrograms.map((p) => [p.id, { name: p.name, how: p.how, url: p.url ?? '' }])),
 });
 const faq = [
-  ['Is it really free?', 'With many Medicare plans, yes: the fitness benefit covers your membership. Some employer programs charge a small monthly fee. Leave your number above and we’ll confirm yours.'],
+  ['Is it really free?', 'It depends on your plan. With many Medicare fitness benefits there is no cost to you, and some employer programs charge a monthly fee. Your health plan decides what is covered, not HYPE. Leave your number above and we’ll help you find out.'],
   ['Do I need my member ID to get started?', 'Not to ask us. To activate at the front desk, bring your program member ID (or confirmation code) and a photo ID.'],
-  ['Do I have to be 65?', 'Medicare programs are for people on Medicare. Employer programs like Active&Fit, Peerfit and Wellhub have no age requirement.'],
+  ['Do I have to be 65?', 'Medicare programs are for people on Medicare. Employer programs such as Active&Fit, Peerfit and Wellhub come through a job or health plan, so ask your employer or plan who qualifies.'],
+  ['Which center can I use?', 'It depends on the program. Tell us your plan and we’ll tell you which HYPE center it works at.'],
 ];
 const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
 ---
 <Base title="SilverSneakers, Renew Active & Insurance Gym Memberships"
-  description="Use your Medicare or employer fitness benefit at HYPE Athletics in Dearborn Heights and Wayne, MI. We accept SilverSneakers, Silver&Fit, Renew Active, Active&Fit, Prime Fitness, Peerfit and Wellhub."
+  description="Use your Medicare or employer fitness benefit at HYPE Athletics, a nonprofit recreation center in Dearborn Heights and Wayne, MI. Programs we accept include SilverSneakers, Silver&Fit, Renew Active, Active&Fit, Prime Fitness, Peerfit and Wellhub."
   ogPhoto="dh-fitness" jsonLd={ld} crumbs={[{ name: 'Membership', href: '/membership/' }, { name: 'Insurance memberships', href: '/insurance/' }]}>
 
   <section class="top">
@@ -28,12 +29,13 @@ const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: f
       <div class="copy">
         <p class="eyebrow red">Insurance &amp; employer benefits</p>
         <h1 class="display h1">Use your insurance at HYPE</h1>
-        <p class="lede">Many Medicare and employer plans cover your membership. Choose yours to see what’s next.</p>
+        <p class="lede">Many Medicare and employer plans include a fitness benefit you can use at HYPE. Choose yours to see what’s next.</p>
         <ul class="points">
-          <li><Icon name="Check" size={16} />Often no cost to you</li>
-          <li><Icon name="Check" size={16} />Dearborn Heights and Wayne</li>
+          <li><Icon name="Check" size={16} />Often no cost to you, depending on your plan</li>
+          <li><Icon name="Check" size={16} />We’ll tell you which center takes your plan</li>
           <li><Icon name="Check" size={16} />No member ID needed to ask</li>
         </ul>
+        <p class="small muted">Your health plan decides eligibility, coverage and cost. HYPE is not an insurer. Program and company names belong to their owners.</p>
       </div>
 
       <div class="picker card" data-picker data-json={data}>
@@ -83,7 +85,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: f
             <div class="hp" aria-hidden="true"><input name="company" tabindex="-1" autocomplete="off" /></div>
             <p class="err" data-err hidden role="alert"></p>
             <button class="btn btn-primary btn-lg go" type="submit" data-go>Call me to confirm<Icon name="ArrowRight" size={18} /></button>
-            <p class="fine">No member ID needed. We’ll call you back.</p>
+            <p class="fine">No member ID needed. By sending this, you agree HYPE may call or text you about this request only.</p>
           </form>
           <div class="done" data-done hidden tabindex="-1">
             <span class="i-ok"><Icon name="CircleCheck" size={24} /></span>
@@ -93,7 +95,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: f
 
           <div class="walkin">
             <p class="walk-title">Already have your member ID?</p>
-            <p class="small muted">Bring it and a photo ID to either front desk.</p>
+            <p class="small muted">Bring it and a photo ID to the front desk. Call first to confirm your center takes your program.</p>
             <ul>
               {centers.map((l) => <li><a href={l.mapsUrl} rel="noopener" target="_blank" data-track="directions_click" data-location={l.id}><Icon name="MapPin" size={14} /><span><b>{l.name}</b> · {l.street}</span></a></li>)}
             </ul>

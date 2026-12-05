@@ -3,9 +3,9 @@ import Page from '../components/Page.astro';
 import { hours } from '../data/site';
 const faqs = [
   { g: 'General', items: [
-    ['What is HYPE Athletics?', 'HYPE Athletics is a community-focused nonprofit offering sports leagues, fitness programs, educational enrichment and facility rentals for youth and adults. Our centers include a full gym and men’s and women’s steam rooms and saunas.'],
+    ['What is HYPE Athletics?', 'HYPE Athletics is a community-focused nonprofit offering sports leagues, fitness programs, educational enrichment and facility rentals for youth and adults. We run recreation centers in Dearborn Heights and Wayne, Michigan, and manage the Belle Isle Athletic Complex in Detroit.'],
     ['Where are you located?', 'Dearborn Heights: 23302 W. Warren Ave., Dearborn Heights, MI 48127. Wayne: 4635 Howe Rd., Wayne, MI 48184. We also manage the Belle Isle Athletic Complex at 2402 Vista Dr., Detroit, MI 48207.'],
-    ['What are your hours?', `${hours.map((h) => `${h.days}: ${h.time}`).join('. ')}. Hours may vary for programs and special events. Holiday closures are posted on Facility Updates.`],
+    ['What are your hours?', `Dearborn Heights: ${hours.map((h) => `${h.days}: ${h.time}`).join('. ')}. For Wayne hours, call (734) 721-7400. Hours may vary for programs and special events. Holiday closures are posted on Facility Updates.`],
   ]},
   { g: 'Programs & registration', items: [
     ['What programs do you offer?', 'Youth and adult sports leagues (basketball, soccer, volleyball, football and more), fitness and wellness classes, after-school programs, summer camps, tutoring and mentoring.'],
@@ -13,11 +13,11 @@ const faqs = [
     ['Are there age limits?', 'Programs are designed for specific age groups, from toddlers to adults. Each program lists its ages.'],
   ]},
   { g: 'Membership & pricing', items: [
-    ['Do I need a membership to join a program?', 'No. Membership isn’t required for most programs. Members get benefits like free group fitness classes, child care and the after-school Homework Club.'],
-    ['How much does it cost?', 'Memberships start at $25/month in Wayne and $40/month in Dearborn Heights, with senior, couple and family plans. Program prices vary. See each program for details or call (313) 436-0043.'],
+    ['Do I need a membership to join a program?', 'No. Membership isn’t required for most programs. Member benefits differ by center and are listed on the Membership page.'],
+    ['How much does it cost?', 'Memberships start at $25/month in Wayne and $40/month in Dearborn Heights, with senior, couple and family plans. An enrollment fee applies when you join. Program prices vary. See each program for details or call (313) 436-0043.'],
   ]},
   { g: 'Rentals', items: [
-    ['Can I rent space for an event or practice?', 'Yes. We rent basketball courts, an event hall, meeting rooms and outdoor fields. See Rentals for contacts and pricing.'],
+    ['Can I rent space for an event or practice?', 'Yes. We rent basketball courts, indoor turf, an event hall and outdoor fields. See Rentals for contacts and pricing.'],
   ]},
   { g: 'Policies', items: [
     ['What is your refund policy?', 'Program fees are refunded in full if HYPE cancels a class. Before a program begins, you can get a refund (minus uniforms, materials or supplies). There are no refunds once a program begins. Medical withdrawals with a doctor’s note get pro-rated account credit. Full details are on the Policies page.'],

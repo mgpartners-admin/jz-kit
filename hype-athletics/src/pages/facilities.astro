@@ -10,7 +10,7 @@ const ld = Object.values(locations).map((l) => ({
   amenityFeature: spaces.filter((s) => s.location === l.id).map((s) => ({ '@type': 'LocationFeatureSpecification', name: s.name, value: true })),
 }));
 ---
-<Base title="Facility Tour" description="Take a virtual tour of HYPE Athletics: 8 basketball courts, indoor turf, cardio and strength floors, women-only gym, saunas, child care, an event hall for 400 and the 38-acre Belle Isle complex."
+<Base title="Facility Tour" description="Take a virtual tour of HYPE Athletics: 8 basketball courts, indoor turf, cardio and strength floors, women-only gym, saunas, child care, an event hall and the Belle Isle complex."
   ogPhoto="dh-turf" jsonLd={ld} crumbs={[{ name: 'Facilities', href: '/facilities/' }]}>
   <section class="hero">
     <div class="wrap">
