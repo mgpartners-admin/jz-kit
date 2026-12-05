@@ -1,0 +1,267 @@
+// Website leads: tour requests, insurance checks and rental inquiries.
+// Shared by the production Pages Function (functions/api/lead.js) and the preview Worker (deploy/worker.js).
+//
+// What it does with each lead
+//   1. Emails a staff alert (design below matches the site: black, HYPE red, condensed caps).
+//   2. Optionally posts the lead as JSON to a webhook (a sheet, a tracker).
+//   3. Optionally emails the person a confirmation. OFF unless LEAD_AUTOREPLY = "true".
+//
+// Environment
+//   LEAD_RESEND_API_KEY (or RESEND_API_KEY)   Resend.com key that sends the email
+//   LEAD_FROM            verified sender, e.g. "HYPE Website <web@hypeathletics.org>"
+//   LEAD_ALERT_TO        comma list. When set, EVERY alert goes to these addresses and nowhere else.
+//                        Use it for testing and for the standing alert list.
+//   LEAD_TO_TOUR, LEAD_TO_INSURANCE, LEAD_TO_RENTAL_DH, LEAD_TO_RENTAL_WAYNE
+//                        per-kind recipients, used only when LEAD_ALERT_TO is not set
+//   LEAD_WEBHOOK_URL     optional JSON webhook
+//   LEAD_AUTOREPLY       "true" sends the confirmation email to the person. Leave unset until the copy is approved.
+//   LEAD_TEST            "true" marks every email "TEST" (preview)
+//   TURNSTILE_SECRET     optional spam check (pair with PUBLIC_TURNSTILE_SITE_KEY at build)
+//   SITE_URL             used for the logo and links in emails (default https://hypeathletics.org)
+//
+// With no key and no webhook the endpoint answers 503 and the form shows call/email buttons instead.
+
+const DEFAULT_TO = {
+  tour: (env) => env.LEAD_TO_TOUR,
+  insurance: (env) => env.LEAD_TO_INSURANCE || env.LEAD_TO_TOUR,
+  'rental:dearborn-heights': (env) => env.LEAD_TO_RENTAL_DH,
+  'rental:wayne': (env) => env.LEAD_TO_RENTAL_WAYNE,
+  'rental:belle-isle': (env) => env.LEAD_TO_RENTAL_WAYNE,
+};
+const FIELDS = ['kind', 'name', 'phone', 'email', 'location', 'insurer', 'when', 'eventType', 'date', 'guests', 'time', 'message', 'page'];
+// Where the person came from. Filled in by the site (src/components/Analytics.astro), never typed by the visitor.
+const SOURCE_FIELDS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'gbraid', 'wbraid', 'fbclid', 'msclkid', 'ttclid', 'referrer', 'landing_page', 'first_seen'];
+
+const LOCATION_NAMES = { 'dearborn-heights': 'Dearborn Heights', wayne: 'Wayne', 'belle-isle': 'Belle Isle' };
+const KIND = {
+  tour: { tag: 'Tour request', verb: 'wants a tour' },
+  insurance: { tag: 'Insurance check', verb: 'asked if their plan covers HYPE' },
+  rental: { tag: 'Rental inquiry', verb: 'asked about a rental' },
+};
+
+const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const list = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
+const digits = (s) => String(s || '').replace(/\D/g, '');
+const prettyPhone = (s) => { const d = digits(s).slice(-10); return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : String(s || ''); };
+const telHref = (s) => { const d = digits(s).slice(-10); return d.length === 10 ? `+1${d}` : digits(s); };
+
+/** Plain-words label for where the lead came from. */
+export function sourceLabel(src = {}) {
+  const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+  if (src.gclid || src.gbraid || src.wbraid) return 'Google Ads';
+  if (src.fbclid && /paid|cpc|ads?/i.test(src.utm_medium || '')) return 'Facebook or Instagram ad';
+  if (src.msclkid) return 'Microsoft Ads';
+  if (src.ttclid) return 'TikTok ad';
+  if (src.utm_source) return [src.utm_source, src.utm_medium].filter(Boolean).join(' / ');
+  if (src.fbclid) return 'Facebook or Instagram';
+  const ref = host(src.referrer);
+  if (!ref) return 'Came straight to the site';
+  if (/google\./.test(ref)) return 'Google search';
+  if (/bing\.|duckduckgo\.|yahoo\./.test(ref)) return 'Search (' + ref + ')';
+  if (/instagram\.|facebook\.|fb\.|t\.co$|tiktok\.|youtube\./.test(ref)) return 'Social (' + ref + ')';
+  if (/chatgpt\.|openai\.|perplexity\.|claude\.ai|gemini\.google|copilot\./.test(ref)) return 'AI assistant (' + ref + ')';
+  return 'Link from ' + ref;
+}
+
+function detailRows(lead) {
+  const rows = [];
+  const add = (label, value) => { if (value) rows.push([label, value]); };
+  add('Center', LOCATION_NAMES[lead.location] || lead.location);
+  add('Insurance or program', lead.insurer);
+  add('Best time to visit', lead.when);
+  add('Event type', lead.eventType);
+  add('Preferred date', lead.date);
+  add('Guests or players', lead.guests);
+  add('Start and end time', lead.time);
+  add('Message', lead.message);
+  return rows;
+}
+
+const FONT_HEAD = "'Barlow Condensed','Arial Narrow','Roboto Condensed',Arial,sans-serif";
+const FONT_BODY = "-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+const RED = '#e1062c';
+
+function shell({ site, preheader, test, inner, footer }) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>HYPE Athletics</title></head>
+<body style="margin:0;padding:0;background:#efeeea;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(preheader)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#efeeea;"><tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;">
+${test ? `<tr><td style="background:#fff3c4;color:#5c4400;font:600 12px ${FONT_BODY};letter-spacing:.04em;text-align:center;padding:8px 12px;">TEST from the preview site. Not a real lead.</td></tr>` : ''}
+<tr><td style="background:#0a0a0a;padding:22px 28px;border-bottom:4px solid ${RED};">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+    <td><img src="${esc(site)}/email/logo.png" width="118" alt="HYPE Athletics" style="display:block;border:0;height:auto;max-width:118px;color:#ffffff;font:700 20px ${FONT_HEAD};"></td>
+    <td align="right" style="font:600 12px ${FONT_BODY};letter-spacing:.14em;text-transform:uppercase;color:#bdbdb7;">Website</td>
+  </tr></table>
+</td></tr>
+${inner}
+<tr><td style="padding:18px 28px 24px;border-top:1px solid #e7e5df;font:400 12px/1.5 ${FONT_BODY};color:#8f8f89;">${footer}</td></tr>
+</table></td></tr></table></body></html>`;
+}
+
+const button = (href, label, primary) =>
+  `<a href="${esc(href)}" style="display:inline-block;margin:0 8px 8px 0;padding:12px 20px;border-radius:8px;font:700 15px ${FONT_HEAD};letter-spacing:.06em;text-transform:uppercase;text-decoration:none;${primary ? `background:${RED};color:#ffffff;` : 'background:#ffffff;color:#0a0a0a;border:1px solid #cfcdc6;'}">${esc(label)}</a>`;
+
+/** Staff alert email. Returns { subject, html, text }. */
+export function alertEmail(lead, src, env = {}) {
+  const site = (env.SITE_URL || 'https://hypeathletics.org').replace(/\/$/, '');
+  const test = env.LEAD_TEST === 'true';
+  const k = KIND[lead.kind];
+  const where = LOCATION_NAMES[lead.location] || '';
+  const subject = `${test ? '[TEST] ' : ''}New ${k.tag.toLowerCase()}: ${lead.name}${where ? ' · ' + where : ''}`;
+  const rows = detailRows(lead);
+  const source = sourceLabel(src);
+  const tr = (label, value) => `<tr><td style="padding:9px 16px 9px 0;font:400 13px ${FONT_BODY};color:#8f8f89;white-space:nowrap;vertical-align:top;border-bottom:1px solid #f0eee9;">${esc(label)}</td><td style="padding:9px 0;font:600 15px/1.4 ${FONT_BODY};color:#141414;border-bottom:1px solid #f0eee9;">${esc(value)}</td></tr>`;
+  const srcBits = [];
+  if (src.utm_campaign) srcBits.push(['Campaign', src.utm_campaign]);
+  if (src.utm_content) srcBits.push(['Ad or post', src.utm_content]);
+  if (src.utm_term) srcBits.push(['Search term', src.utm_term]);
+  if (src.landing_page) srcBits.push(['First page seen', src.landing_page]);
+  if (lead.page) srcBits.push(['Form was on', lead.page]);
+
+  const inner = `
+<tr><td style="padding:28px 28px 8px;">
+  <div style="font:700 12px ${FONT_BODY};letter-spacing:.14em;text-transform:uppercase;color:${RED};">${esc(k.tag)}</div>
+  <div style="font:700 34px/1.05 ${FONT_HEAD};text-transform:uppercase;color:#0a0a0a;margin:6px 0 6px;">${esc(lead.name)}</div>
+  <div style="font:400 15px/1.5 ${FONT_BODY};color:#4a4a47;">${esc(k.verb)}${where ? ' at ' + esc(where) : ''}. Call back fast, while HYPE is still on their mind.</div>
+</td></tr>
+<tr><td style="padding:16px 28px 6px;">
+  ${button('tel:' + telHref(lead.phone), 'Call ' + prettyPhone(lead.phone), true)}
+  ${button('sms:' + telHref(lead.phone), 'Text', false)}
+  ${lead.email ? button('mailto:' + lead.email, 'Email', false) : ''}
+</td></tr>
+<tr><td style="padding:8px 28px 4px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+    ${tr('Phone', prettyPhone(lead.phone))}
+    ${lead.email ? tr('Email', lead.email) : ''}
+    ${rows.map(([l, v]) => tr(l, v)).join('')}
+  </table>
+</td></tr>
+<tr><td style="padding:18px 28px 26px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f5f2;border-left:4px solid ${RED};border-radius:6px;"><tr><td style="padding:14px 16px;">
+    <div style="font:700 11px ${FONT_BODY};letter-spacing:.14em;text-transform:uppercase;color:#8f8f89;">Where they came from</div>
+    <div style="font:700 20px/1.2 ${FONT_HEAD};text-transform:uppercase;color:#0a0a0a;margin-top:4px;">${esc(source)}</div>
+    ${srcBits.map(([l, v]) => `<div style="font:400 13px/1.5 ${FONT_BODY};color:#4a4a47;margin-top:2px;">${esc(l)}: <b>${esc(v)}</b></div>`).join('')}
+  </td></tr></table>
+</td></tr>`;
+  const footer = `Sent by the HYPE Athletics website the moment the form was submitted. Reply to this email to write to ${esc(lead.name)}${lead.email ? '' : ' (they left no email, so call or text)'}.`;
+  const html = shell({ site, preheader: `${lead.name} ${k.verb}. ${prettyPhone(lead.phone)}. Source: ${source}.`, test, inner, footer });
+  const text = [`${k.tag}: ${lead.name}`, `Phone: ${prettyPhone(lead.phone)}`, lead.email ? `Email: ${lead.email}` : '', ...rows.map(([l, v]) => `${l}: ${v}`), `Where they came from: ${source}`, ...srcBits.map(([l, v]) => `${l}: ${v}`)].filter(Boolean).join('\n');
+  return { subject, html, text };
+}
+
+/** Confirmation to the person. DRAFT COPY: not sent unless LEAD_AUTOREPLY = "true". */
+export function confirmEmail(lead, env = {}) {
+  const site = (env.SITE_URL || 'https://hypeathletics.org').replace(/\/$/, '');
+  const test = env.LEAD_TEST === 'true';
+  const first = lead.name.split(/\s+/)[0];
+  const where = LOCATION_NAMES[lead.location] || '';
+  const COPY = {
+    tour: {
+      subject: 'We got your tour request',
+      head: `You're in, ${first}.`,
+      body: `Thanks for asking to see HYPE${where ? ' ' + where : ''}. Someone from our team will call or text you to lock in a time${lead.when ? ` (you picked: ${lead.when.toLowerCase()})` : ''}.`,
+      next: ['Bring anyone who would join with you.', 'Have questions about plans or programs? Ask us on the tour.'],
+    },
+    insurance: {
+      subject: 'We got your insurance question',
+      head: `Thanks, ${first}.`,
+      body: `We'll call you to confirm what ${lead.insurer ? lead.insurer : 'your plan'} covers at HYPE${where ? ' ' + where : ''}.`,
+      next: ['Have your insurance or program card handy when we call.', 'Please do not email member ID numbers. We will take them by phone or at the front desk.'],
+    },
+    rental: {
+      subject: 'We got your rental inquiry',
+      head: `Thanks, ${first}.`,
+      body: `Our rental coordinator will reply with availability and pricing${where ? ' for ' + where : ''}.`,
+      next: ['Have your date, hours and head count ready.', 'Tell us about catering or extra courts when we call.'],
+    },
+  }[lead.kind];
+  const phone = lead.location === 'wayne' || lead.location === 'belle-isle' ? ['+17347217400', '(734) 721-7400'] : ['+13134360043', '(313) 436-0043'];
+  const inner = `
+<tr><td style="padding:30px 28px 6px;">
+  <div style="font:700 36px/1.05 ${FONT_HEAD};text-transform:uppercase;color:#0a0a0a;">${esc(COPY.head)}</div>
+  <div style="font:400 16px/1.55 ${FONT_BODY};color:#3a3a37;margin-top:10px;">${esc(COPY.body)}</div>
+</td></tr>
+<tr><td style="padding:14px 28px 4px;">
+  <div style="font:700 12px ${FONT_BODY};letter-spacing:.14em;text-transform:uppercase;color:${RED};">Before we talk</div>
+  ${COPY.next.map((n) => `<div style="font:400 15px/1.5 ${FONT_BODY};color:#3a3a37;margin-top:6px;">&bull; ${esc(n)}</div>`).join('')}
+</td></tr>
+<tr><td style="padding:20px 28px 28px;">
+  ${button('tel:' + phone[0], 'Call ' + phone[1], true)}
+  ${button(site + '/membership/', 'See memberships', false)}
+</td></tr>`;
+  const footer = `You are getting this because you sent a request on the HYPE Athletics website. HYPE Athletics Community, 23302 W. Warren Ave., Dearborn Heights, MI 48127.`;
+  const html = shell({ site, preheader: COPY.body, test, inner, footer });
+  return { subject: (test ? '[TEST] ' : '') + COPY.subject, html, text: [COPY.head, COPY.body, ...COPY.next.map((n) => '- ' + n), `Call ${phone[1]}`].join('\n') };
+}
+
+function recipients(lead, env) {
+  const all = list(env.LEAD_ALERT_TO);
+  if (all.length) return all;
+  const pick = lead.kind === 'rental' ? DEFAULT_TO[`rental:${lead.location}`] || DEFAULT_TO['rental:dearborn-heights'] : DEFAULT_TO[lead.kind];
+  return list(pick(env));
+}
+
+async function sendEmail(env, { to, subject, html, text, replyTo }) {
+  const key = env.LEAD_RESEND_API_KEY || env.RESEND_API_KEY;
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ from: env.LEAD_FROM || 'HYPE Website <onboarding@resend.dev>', to, reply_to: replyTo || undefined, subject, html, text }),
+  });
+  return res.ok;
+}
+
+export async function handleLead(request, env) {
+  if (request.method !== 'POST') return json(405, { error: 'method_not_allowed' });
+  let data;
+  try { data = await request.json(); } catch { return json(400, { error: 'bad_json' }); }
+  if (data.company) return json(200, { ok: true });                     // honeypot: pretend success for bots
+
+  const lead = {};
+  for (const k of FIELDS) if (data[k] != null && data[k] !== '') lead[k] = String(data[k]).slice(0, k === 'message' ? 2000 : 200).trim();
+  if (!KIND[lead.kind]) return json(400, { error: 'bad_kind' });
+  if (!lead.name || digits(lead.phone).length < 10) return json(422, { error: 'missing_fields' });
+  if (lead.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) delete lead.email;
+
+  const src = {};
+  const rawSrc = data.source && typeof data.source === 'object' ? data.source : {};
+  for (const k of SOURCE_FIELDS) if (rawSrc[k] != null && rawSrc[k] !== '') src[k] = String(rawSrc[k]).slice(0, 300).trim();
+
+  if (env.TURNSTILE_SECRET) {
+    const token = data['cf-turnstile-response'];
+    const v = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST', body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token || '', remoteip: request.headers.get('CF-Connecting-IP') || '' }),
+    }).then((r) => r.json()).catch(() => ({ success: false }));
+    if (!v.success) return json(403, { error: 'challenge_failed' });
+  }
+
+  const key = env.LEAD_RESEND_API_KEY || env.RESEND_API_KEY;
+  const to = recipients(lead, env);
+  const canEmail = !!key && to.length > 0;
+  if (!canEmail && !env.LEAD_WEBHOOK_URL) return json(503, { error: 'not_configured' });
+
+  const jobs = [];
+  if (canEmail) {
+    const a = alertEmail(lead, src, env);
+    jobs.push(sendEmail(env, { to, subject: a.subject, html: a.html, text: a.text, replyTo: lead.email }));
+  }
+  if (env.LEAD_WEBHOOK_URL) {
+    jobs.push(fetch(env.LEAD_WEBHOOK_URL, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...lead, source: src, sourceLabel: sourceLabel(src), receivedAt: new Date().toISOString() }),
+    }).then((r) => r.ok));
+  }
+  const results = await Promise.allSettled(jobs);
+  const delivered = results.some((r) => r.status === 'fulfilled' && r.value === true);
+  if (!delivered) return json(502, { error: 'delivery_failed' });
+
+  // Confirmation to the person: only when switched on, and never allowed to fail the request.
+  if (key && env.LEAD_AUTOREPLY === 'true' && lead.email) {
+    const c = confirmEmail(lead, env);
+    const confirmTo = env.LEAD_TEST === 'true' && list(env.LEAD_ALERT_TO).length ? list(env.LEAD_ALERT_TO) : [lead.email];
+    await sendEmail(env, { to: confirmTo, subject: c.subject, html: c.html, text: c.text }).catch(() => false);
+  }
+  return json(200, { ok: true });
+}

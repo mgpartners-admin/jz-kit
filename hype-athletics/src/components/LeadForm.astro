@@ -125,6 +125,7 @@ const locOptions = kind === 'rental'
       btn.disabled = true; label.textContent = 'Sending…';
       const payload = Object.fromEntries(fd.entries());
       (payload as any).page = location.pathname;
+      (payload as any).source = (window as any).hypeSource?.() ?? {};   // where the visitor came from (Analytics.astro)
       try {
         const res = await fetch('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
         if (!res.ok) throw new Error(String(res.status));

@@ -10,3 +10,19 @@
 /basketball-playoff-brackets/  /basketball/            301
 /amenities/                    /facilities/            301
 /silver-fitness-training/      /insurance/             301
+
+# Old class timetable pages and the removed wrestling page (from the old site's sitemap, 2026-12-04)
+/timetable/column/friday/              /personal-group-fitness/   301
+/timetable/column/monday/              /personal-group-fitness/   301
+/timetable/column/saturday/            /personal-group-fitness/   301
+/timetable/column/sunday/              /personal-group-fitness/   301
+/timetable/column/thursday/            /personal-group-fitness/   301
+/timetable/column/tuesday/             /personal-group-fitness/   301
+/timetable/column/wednesday/           /personal-group-fitness/   301
+/timetable/event/boxing-class/         /personal-group-fitness/   301
+/timetable/event/cycling-class/        /personal-group-fitness/   301
+/timetable/event/gym-fitness/          /personal-group-fitness/   301
+/timetable/event/kettlebell-class/     /personal-group-fitness/   301
+/timetable/event/personal-training/    /personal-group-fitness/   301
+/timetable/event/zumba/                /personal-group-fitness/   301
+/wrestling/                            /programs/                 301

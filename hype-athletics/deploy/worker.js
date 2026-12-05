@@ -2,6 +2,7 @@
 // Used for the shareable preview at hypeathletics.xrev.co. Deployed by deploy/deploy-preview.py.
 // REDIRECTS and PREVIEW are injected by the deploy script.
 import { handleDayPass } from './daypass.js';
+import { handleLead } from './lead.js';
 import SITE_TEXT from './site.js';   // pages, CSS, JS (bundled at deploy time)
 
 const REDIRECTS = __REDIRECTS__;
@@ -29,7 +30,10 @@ export default {
     const dp = url.pathname.match(/^\/api\/daypass\/(start|verify|resend)\/?$/);
     if (dp) return handleDayPass(request, env, dp[1]);
 
-    // Other forms: delivery isn't configured on the preview, so the site falls back to call/email buttons.
+    // Lead forms (server/lead.js). On the preview every alert goes only to LEAD_ALERT_TO; with no key it answers 503.
+    if (/^\/api\/lead\/?$/.test(url.pathname)) return handleLead(request, env);
+
+    // Other forms: not configured on the preview, so the site falls back to call/email buttons.
     if (url.pathname.startsWith('/api/')) {
       return new Response(JSON.stringify({ error: 'not_configured' }), { status: 503, headers: { 'content-type': 'application/json' } });
     }

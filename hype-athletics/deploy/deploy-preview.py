@@ -133,7 +133,12 @@ def upload_worker():
             {'type': 'kv_namespace', 'name': 'DAYPASS', 'namespace_id': DAYPASS_NS},
             # Preview only: show verification codes on screen until SMS/email providers are configured.
             {'type': 'plain_text', 'name': 'DAYPASS_DEMO', 'text': 'true'},
+            # Lead alerts on the preview: marked TEST, logo and links point at the preview address.
+            {'type': 'plain_text', 'name': 'LEAD_TEST', 'text': 'true'},
+            {'type': 'plain_text', 'name': 'SITE_URL', 'text': f'https://{HOSTNAME}'},
         ],
+        # Secrets set by hand on the Worker (LEAD_RESEND_API_KEY, LEAD_ALERT_TO, LEAD_FROM) survive a redeploy.
+        'keep_bindings': ['secret_text'],
     }
     with tempfile.TemporaryDirectory() as td:
         wpath = os.path.join(td, 'worker.js')
@@ -141,12 +146,14 @@ def upload_worker():
         mpath = os.path.join(td, 'metadata.json')
         open(mpath, 'w').write(json.dumps(meta))
         dpath = os.path.join(ROOT, 'server', 'daypass.js')
+        lpath = os.path.join(ROOT, 'server', 'lead.js')
         spath, n = build_text_module(td)
         print(f'  bundling {n} pages and text files into the worker')
         api('PUT', f'{API}/workers/scripts/{SCRIPT}',
             '-F', f'metadata=@{mpath};type=application/json',
             '-F', f'worker.js=@{wpath};filename=worker.js;type=application/javascript+module',
             '-F', f'daypass.js=@{dpath};filename=daypass.js;type=application/javascript+module',
+            '-F', f'lead.js=@{lpath};filename=lead.js;type=application/javascript+module',
             '-F', f'site.js=@{spath};filename=site.js;type=application/javascript+module')
 
 

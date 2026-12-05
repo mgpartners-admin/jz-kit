@@ -18,6 +18,27 @@ const cf = import.meta.env.PUBLIC_CF_BEACON_TOKEN ?? '';
     if (pixel && window.fbq) { META[name] ? window.fbq('track', META[name], params) : window.fbq('trackCustom', name, params); }
   };
 
+  // Where this visitor came from. Saved on the first page they see and sent with any form they submit,
+  // so every lead carries its source (campaign tags, ad click IDs, referring site, first page).
+  (function () {
+    var KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'gbraid', 'wbraid', 'fbclid', 'msclkid', 'ttclid'];
+    var store = { get: function () { try { return JSON.parse(localStorage.getItem('hype_src') || 'null'); } catch (e) { return null; } }, set: function (v) { try { localStorage.setItem('hype_src', JSON.stringify(v)); } catch (e) {} } };
+    var q = new URLSearchParams(location.search), now = {}, tagged = false;
+    KEYS.forEach(function (k) { var v = q.get(k); if (v) { now[k] = v.slice(0, 200); tagged = true; } });
+    var ref = document.referrer || '';
+    var external = ref && ref.indexOf(location.origin) !== 0;
+    var saved = store.get();
+    var stale = saved && saved.first_seen && (Date.now() - Date.parse(saved.first_seen) > 90 * 864e5);
+    // A new tagged visit (an ad or campaign link) replaces the saved source; otherwise the first one sticks for 90 days.
+    if (!saved || stale || tagged) {
+      now.referrer = external ? ref.slice(0, 300) : '';
+      now.landing_page = location.pathname;
+      now.first_seen = new Date().toISOString();
+      store.set(now); saved = now;
+    }
+    window.hypeSource = function () { return store.get() || saved || {}; };
+  })();
+
   function load() {
     if (ga) {
       var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ga; document.head.appendChild(s);
