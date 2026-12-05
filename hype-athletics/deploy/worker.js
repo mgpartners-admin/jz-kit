@@ -13,6 +13,7 @@ const TYPES = {
   json: 'application/json', xml: 'application/xml; charset=utf-8', txt: 'text/plain; charset=utf-8',
   svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp',
   avif: 'image/avif', gif: 'image/gif', ico: 'image/x-icon', woff2: 'font/woff2', woff: 'font/woff',
+  mp4: 'video/mp4',
 };
 
 const SECURITY = {
@@ -67,6 +68,27 @@ export default {
       ? 'public, max-age=31536000, immutable'
       : ext === 'html' ? 'public, max-age=0, must-revalidate' : 'public, max-age=3600');
     if (PREVIEW) headers.set('x-robots-tag', 'noindex, nofollow');
+
+    // Video: Safari and iOS only play a file served with byte ranges.
+    if (ext === 'mp4' && status === 200 && body instanceof ArrayBuffer) {
+      const size = body.byteLength;
+      headers.set('accept-ranges', 'bytes');
+      const m = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('range') || '');
+      if (m && (m[1] || m[2])) {
+        let start = m[1] ? parseInt(m[1], 10) : size - parseInt(m[2], 10);
+        let end = m[1] && m[2] ? parseInt(m[2], 10) : size - 1;
+        if (start < 0) start = 0;
+        if (end >= size) end = size - 1;
+        if (start > end || start >= size) {
+          headers.set('content-range', `bytes */${size}`);
+          return new Response(null, { status: 416, headers });
+        }
+        headers.set('content-range', `bytes ${start}-${end}/${size}`);
+        headers.set('content-length', String(end - start + 1));
+        return new Response(request.method === 'HEAD' ? null : body.slice(start, end + 1), { status: 206, headers });
+      }
+      headers.set('content-length', String(size));
+    }
 
     return new Response(request.method === 'HEAD' ? null : body, { status, headers });
   },

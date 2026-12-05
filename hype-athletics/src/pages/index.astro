@@ -21,7 +21,7 @@ const heroSlides = [
 // Hero video. null = photo only. To turn it on, put the two cut files in public/video/ and set:
 //   const heroVideo = { desktop: '/video/hero-desktop.mp4', mobile: '/video/hero-mobile.mp4' };
 // Both files must be muted, short loops, and under 5 MB each (the repo check refuses larger files).
-const heroVideo: { desktop: string; mobile: string } | null = null;
+const heroVideo: { desktop: string; mobile: string } | null = { desktop: '/video/hero-desktop.mp4', mobile: '/video/hero-mobile.mp4' };
 const sportsList =['Basketball', 'Soccer', 'Volleyball', 'Tae Kwon Do', 'Boxing','Futsal', 'Pickleball', 'Gymnastics', 'Karate', 'Zumba', 'Strength', 'Speed & agility'];
 const ld = {
   '@context': 'https://schema.org', '@type': 'WebSite', name: 'HYPE Athletics', url: 'https://hypeathletics.org/',
@@ -52,7 +52,7 @@ const ld = {
     <div class="wrap hero-in">
       <p class="eyebrow">Dearborn Heights · Wayne · Since {org.founded}</p>
       <h1 class="display hero-h"><span class="ln">Bring the</span> <span class="ln accent">HYPE.</span></h1>
-      <p class="lede">Gym, courts, turf and classes.<br />All in one membership.</p>
+      <p class="lede">Gym, courts and classes.<br />All in one membership.</p>
       <div class="btn-row">
         {dayPassEnabled ? (
           <>
@@ -69,7 +69,7 @@ const ld = {
       <ul class="proof">
         {dayPassEnabled ? <li><Icon name="Check" size={14} />First visit free</li> : <li><Icon name="Check" size={14} />Join online in minutes</li>}
         <li><Icon name="Check" size={14} />Free child care</li>
-        <li class="hide-xs"><Icon name="Check" size={14} />Nonprofit since {org.founded}</li>
+        <li class="hide-xs"><Icon name="Check" size={14} />Nonprofit, founded {org.founded}</li>
       </ul>
     </div>
   </section>
@@ -101,7 +101,7 @@ const ld = {
         <div>
           <p class="eyebrow red">Membership</p>
           <h2 class="display h2">Pick your plan</h2>
-          <p class="lede">Choose a center and a plan. Not sure yet? Your first visit is free.</p>
+          <p class="lede">Choose a center and a plan.{dayPassEnabled ? ' Not sure yet? Your first visit is free.' : ' Join online in a few minutes.'}</p>
         </div>
       </div>
       <PlanPicker />
@@ -154,7 +154,7 @@ const ld = {
         <h2 class="display h2">Host it at HYPE</h2>
         <p class="lede">Tournaments, practices, birthday parties, banquets and league play. Get a quote in one short form.</p>
         <dl class="stats">
-          <div><dt>Courts in Dearborn Heights</dt><dd class="display">5</dd></div>
+          <div><dt>Courts in Dearborn Heights</dt><dd class="display">8</dd></div>
           <div><dt>Guests in the Wayne hall</dt><dd class="display">400</dd></div>
           <div><dt>Acres on Belle Isle</dt><dd class="display">38</dd></div>
         </dl>
